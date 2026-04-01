@@ -1,0 +1,55 @@
+/**index.less**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 200rpx;
+}
+
+.game-title {
+  font-size: 64rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.game-subtitle {
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 120rpx;
+}
+
+.start-btn {
+  width: 400rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 48rpx;
+  border: none;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.4);
+}
+
+.start-btn::after {
+  border: none;
+}
+
+.high-score {
+  margin-top: 40rpx;
+  font-size: 30rpx;
+  color: #666;
+}

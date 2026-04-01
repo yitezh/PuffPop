@@ -1,0 +1,13 @@
+<view class="score-panel">
+  <!-- Score -->
+  <view class="panel-item">
+    <text class="label">分数</text>
+    <text class="value score-value">{{score}}</text>
+  </view>
+
+  <!-- Elapsed time -->
+  <view class="panel-item">
+    <text class="label">时间</text>
+    <text class="value time-value">{{formattedTime}}</text>
+  </view>
+</view>

@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "game-board": "../../components/game-board/game-board",
+    "score-panel": "../../components/score-panel/score-panel",
+    "result-dialog": "../../components/result-dialog/result-dialog"
+  },
+  "navigationBarTitleText": "滑动消除"
+}

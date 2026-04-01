@@ -1,0 +1,27 @@
+<view class="game-page">
+  <view class="panel-area">
+    <score-panel
+      score="{{score}}"
+      elapsedTime="{{elapsedTime}}"
+    />
+  </view>
+
+  <view class="board-area">
+    <game-board
+      board="{{board}}"
+      cellSize="{{cellSize}}"
+      disabled="{{isAnimating}}"
+      cellStates="{{cellStates}}"
+      bind:slide="onSlide"
+    />
+  </view>
+
+  <result-dialog
+    visible="{{showResult}}"
+    score="{{score}}"
+    elapsedTime="{{elapsedTime}}"
+    isNewRecord="{{isNewRecord}}"
+    bind:retry="onRetry"
+    bind:back="onBack"
+  />
+</view>

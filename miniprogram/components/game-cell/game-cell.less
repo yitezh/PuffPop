@@ -1,0 +1,158 @@
+.game-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  box-sizing: border-box;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  transform: scale(1);
+  opacity: 1;
+  position: relative;
+}
+
+.emoji {
+  line-height: 1;
+  user-select: none;
+}
+
+/* Special block shared styles */
+.special-block {
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Lock block */
+.block-lock {
+  background: rgba(150, 150, 150, 0.35);
+}
+
+/* Ice block */
+.block-ice {
+  background: rgba(173, 216, 230, 0.4);
+}
+
+.ice-layer {
+  position: relative;
+  z-index: 2;
+}
+
+.inner-element {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+/* Bomb block */
+.block-bomb {
+  background: rgba(255, 80, 80, 0.3);
+}
+
+.countdown {
+  position: absolute;
+  bottom: 1px;
+  right: 3px;
+  color: #ff3333;
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Elimination animation: shrink and fade out */
+.eliminating {
+  animation: eliminate 0.4s ease forwards;
+}
+
+@keyframes eliminate {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Appear animation: fall in from above */
+.appearing {
+  animation: appear 0.3s ease-out forwards;
+}
+
+@keyframes appear {
+  0% {
+    transform: translateY(-100%) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(5%) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Unlock animation for lock blocks */
+.block-lock.eliminating {
+  animation: unlock 0.4s ease forwards;
+}
+
+@keyframes unlock {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2) rotate(15deg);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(0) rotate(30deg);
+    opacity: 0;
+  }
+}
+
+/* Ice shatter animation */
+.block-ice.eliminating {
+  animation: ice-shatter 0.4s ease forwards;
+}
+
+@keyframes ice-shatter {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+  60% {
+    transform: scale(0.95);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* Bomb countdown pulse animation */
+.block-bomb .countdown {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}

@@ -1,0 +1,27 @@
+<view
+  class="game-board"
+  style="width: {{boardSize}}px; height: {{boardSize}}px;"
+  bind:touchstart="onTouchStart"
+  bind:touchmove="onTouchMove"
+  bind:touchend="onTouchEnd"
+>
+  <block wx:for="{{board}}" wx:for-index="row" wx:for-item="rowData" wx:key="row">
+    <view
+      class="board-row"
+      style="height: {{cellSize}}px; transform: {{activeDirection === 'row' && activeIndex === row ? 'translateX(' + offsetPx + 'px)' : 'translateX(0)'}};transition: {{snapping ? 'transform 0.3s ease' : 'none'}};"
+    >
+      <block wx:for="{{rowData}}" wx:for-index="col" wx:for-item="cell" wx:key="col">
+        <view
+          class="cell-wrapper"
+          style="width: {{cellSize}}px; height: {{cellSize}}px; transform: {{activeDirection === 'column' && activeIndex === col ? 'translateY(' + offsetPx + 'px)' : 'translateY(0)'}};transition: {{snapping && activeDirection === 'column' && activeIndex === col ? 'transform 0.3s ease' : 'none'}};"
+        >
+          <game-cell
+            elementType="{{cell}}"
+            size="{{cellSize - 4}}"
+            state="{{cellStates[row][col] || 'normal'}}"
+          />
+        </view>
+      </block>
+    </view>
+  </block>
+</view>

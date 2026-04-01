@@ -1,0 +1,10 @@
+<!--index.wxml-->
+<navigation-bar title="滑动消除" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <view class="game-title">🎮 滑动消除</view>
+    <view class="game-subtitle">整行整列循环滑动，三消挑战</view>
+    <button class="start-btn" bindtap="onStartGame">开始游戏</button>
+    <view class="high-score" wx:if="{{highScore > 0}}">最高分: {{highScore}}</view>
+  </view>
+</scroll-view>

@@ -1,0 +1,22 @@
+<view
+  class="game-cell {{state === 'eliminating' ? 'eliminating' : ''}} {{state === 'appearing' ? 'appearing' : ''}} {{blockType !== 'normal' ? 'special-block block-' + blockType : ''}}"
+  style="width: {{size}}px; height: {{size}}px; font-size: {{size * 0.6}}px;"
+>
+  <!-- Normal element -->
+  <text wx:if="{{blockType === 'normal'}}" class="emoji">{{emoji}}</text>
+
+  <!-- Lock block -->
+  <text wx:elif="{{blockType === 'lock'}}" class="emoji">{{emoji}}</text>
+
+  <!-- Ice block: ice layer + inner element -->
+  <block wx:elif="{{blockType === 'ice'}}">
+    <text class="emoji ice-layer">{{emoji}}</text>
+    <text class="emoji inner-element" style="font-size: {{size * 0.4}}px;">{{innerEmoji}}</text>
+  </block>
+
+  <!-- Bomb block: bomb + countdown -->
+  <block wx:elif="{{blockType === 'bomb'}}">
+    <text class="emoji">{{emoji}}</text>
+    <text class="countdown" style="font-size: {{size * 0.28}}px;">{{countdown}}</text>
+  </block>
+</view>
