@@ -16,8 +16,19 @@
       cellSize="{{cellSize}}"
       disabled="{{isAnimating}}"
       cellStates="{{cellStates}}"
+      comboLevel="{{comboLevel}}"
       bind:slide="onSlide"
     />
+
+    <!-- Combo indicator -->
+    <view class="combo-toast {{comboVisible ? 'combo-show' : ''}}" wx:if="{{comboLevel >= 2}}">
+      <text class="combo-text combo-level-{{comboLevel > 5 ? 5 : comboLevel}}">{{comboLevel}}x Combo</text>
+    </view>
+
+    <!-- Score popup -->
+    <view class="score-popup {{scorePopupVisible ? 'popup-show' : ''}}">
+      <text class="popup-text">{{scorePopup}}</text>
+    </view>
   </view>
 
   <result-dialog

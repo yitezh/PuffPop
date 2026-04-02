@@ -34,6 +34,10 @@ Component({
       type: Number,
       value: -1,
     },
+    comboLevel: {
+      type: Number,
+      value: 0,
+    },
   },
 
   observers: {

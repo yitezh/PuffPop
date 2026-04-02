@@ -15,23 +15,23 @@ describe('createBoard', () => {
       expect(c).toBeLessThan(4);
     }
   });
-  it('no horizontal match of 3+', () => {
+  it('no horizontal match of 4+', () => {
     const b = createBoard(6, 5);
     for (let r = 0; r < b.length; r++) {
       let cnt = 1;
       for (let c = 1; c < b[r].length; c++) {
         cnt = b[r][c] === b[r][c-1] ? cnt+1 : 1;
-        expect(cnt).toBeLessThan(3);
+        expect(cnt).toBeLessThan(4);
       }
     }
   });
-  it('no vertical match of 3+', () => {
+  it('no vertical match of 4+', () => {
     const b = createBoard(6, 5);
     for (let c = 0; c < b.length; c++) {
       let cnt = 1;
       for (let r = 1; r < b.length; r++) {
         cnt = b[r][c] === b[r-1][c] ? cnt+1 : 1;
-        expect(cnt).toBeLessThan(3);
+        expect(cnt).toBeLessThan(4);
       }
     }
   });
@@ -70,11 +70,8 @@ describe('findMatches', () => {
   it('no matches on alternating board', () => {
     expect(findMatches([[0,1,0,1],[1,0,1,0],[0,1,0,1],[1,0,1,0]]).size).toBe(0);
   });
-  it('3 horizontal IS a match (threshold=3)', () => {
-    const m = findMatches([[0,0,0,1],[1,2,1,2]]);
-    expect(m.size).toBe(3);
-    expect(m.has('0,0')).toBe(true);
-    expect(m.has('0,2')).toBe(true);
+  it('3 horizontal NOT a match (threshold=4)', () => {
+    expect(findMatches([[0,0,0,1],[1,2,1,2]]).size).toBe(0);
   });
   it('4 horizontal IS a match', () => {
     const m = findMatches([[2,2,2,2],[0,1,0,1]]);
@@ -82,11 +79,8 @@ describe('findMatches', () => {
     expect(m.has('0,0')).toBe(true);
     expect(m.has('0,3')).toBe(true);
   });
-  it('3 vertical IS a match (threshold=3)', () => {
-    const m = findMatches([[1,0],[1,2],[1,0]]);
-    expect(m.size).toBe(3);
-    expect(m.has('0,0')).toBe(true);
-    expect(m.has('2,0')).toBe(true);
+  it('3 vertical NOT a match (threshold=4)', () => {
+    expect(findMatches([[1,0],[1,2],[1,0]]).size).toBe(0);
   });
   it('4 vertical IS a match', () => {
     const m = findMatches([[3,0],[3,1],[3,0],[3,1]]);

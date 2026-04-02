@@ -1,5 +1,5 @@
 <view
-  class="game-cell {{state === 'eliminating' ? 'eliminating' : ''}} {{state === 'appearing' ? 'appearing' : ''}} {{blockType !== 'normal' ? 'special-block block-' + blockType : ''}}"
+  class="game-cell {{state === 'eliminating' ? 'eliminating' : ''}} {{state === 'appearing' ? 'appearing' : ''}} {{blockType !== 'normal' ? 'special-block block-' + blockType : ''}} {{state === 'eliminating' && comboLevel >= 2 ? 'combo-elim combo-elim-' + (comboLevel > 5 ? 5 : comboLevel) : ''}}"
   style="width: {{size}}px; height: {{size}}px; font-size: {{size * 0.6}}px;"
 >
   <!-- Normal element -->

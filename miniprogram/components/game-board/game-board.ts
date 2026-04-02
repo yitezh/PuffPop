@@ -19,6 +19,10 @@ Component({
       type: Array,
       value: [] as string[][],
     },
+    comboLevel: {
+      type: Number,
+      value: 0,
+    },
   },
 
   data: {

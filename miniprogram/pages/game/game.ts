@@ -24,6 +24,10 @@ Page({
     showResult: false,
     cellSize: DEFAULT_CELL_SIZE,
     cellStates: [] as string[][],
+    comboLevel: 0,
+    comboVisible: false,
+    scorePopup: '',
+    scorePopupVisible: false,
   },
 
   /** Timer interval ID */
@@ -170,6 +174,8 @@ Page({
         score: runningScore,
         isAnimating: false,
         cellStates: this._buildEmptyStates(size),
+        comboLevel: 0,
+        comboVisible: false,
       });
       return;
     }
@@ -177,16 +183,35 @@ Page({
     const step = steps[idx];
     const scoreAfter = runningScore + step.score;
     const size = (this.data.board as Board).length;
+    const combo = idx + 1; // 1-based combo level
 
-    // Phase 1: Mark matched cells as 'eliminating' (400ms animation)
+    // Phase 1: Mark matched cells as 'eliminating', show combo & score popup
     const elimStates = this._buildEmptyStates(size);
     for (const pos of step.matches) {
       elimStates[pos.row][pos.col] = 'eliminating';
     }
-    this.setData({ cellStates: elimStates });
+
+    const update: Record<string, any> = { cellStates: elimStates };
+
+    // Show combo indicator for combo >= 2
+    if (combo >= 2) {
+      update.comboLevel = combo;
+      update.comboVisible = true;
+    }
+
+    // Show score popup
+    update.scorePopup = `+${step.score}`;
+    update.scorePopupVisible = true;
+
+    this.setData(update);
+
+    // Hide score popup after a short delay
+    setTimeout(() => {
+      this.setData({ scorePopupVisible: false });
+    }, 350);
 
     setTimeout(() => {
-      // Phase 2: Show the post-gravity+fill board with new cells as 'appearing' (300ms)
+      // Phase 2: Show the post-gravity+fill board with new cells as 'appearing'
       const appearStates = this._buildEmptyStates(step.boardAfter.length);
       for (const pos of step.newCells) {
         appearStates[pos.row][pos.col] = 'appearing';
@@ -202,7 +227,10 @@ Page({
 
       setTimeout(() => {
         // Phase 3: Reset states, proceed to next combo step
-        this.setData({ cellStates: this._buildEmptyStates(step.boardAfter.length) });
+        this.setData({
+          cellStates: this._buildEmptyStates(step.boardAfter.length),
+          comboVisible: false,
+        });
         this._playSteps(steps, idx + 1, scoreAfter);
       }, 300);
     }, 400);

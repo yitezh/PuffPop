@@ -67,16 +67,18 @@ export function createBoard(gridSize: number, typeCount: number): Board {
     for (let col = 0; col < gridSize; col++) {
       const excluded = new Set<ElementType>();
 
-      // 检查水平方向：如果左侧 2 格全部相同，则排除该类型
-      if (col >= 2
+      // 检查水平方向：如果左侧 3 格全部相同，则排除该类型
+      if (col >= 3
         && board[row][col - 1] === board[row][col - 2]
+        && board[row][col - 2] === board[row][col - 3]
         && board[row][col - 1] !== null) {
         excluded.add(board[row][col - 1] as ElementType);
       }
 
-      // 检查垂直方向：如果上方 2 格全部相同，则排除该类型
-      if (row >= 2
+      // 检查垂直方向：如果上方 3 格全部相同，则排除该类型
+      if (row >= 3
         && board[row - 1][col] === board[row - 2][col]
+        && board[row - 2][col] === board[row - 3][col]
         && board[row - 1][col] !== null) {
         excluded.add(board[row - 1][col] as ElementType);
       }
@@ -164,7 +166,7 @@ export function findMatches(board: Board): Set<string> {
       if (currType !== null && prevType !== null && currType === prevType) {
         count++;
       } else {
-        if (count >= 3) {
+        if (count >= 4) {
           for (let k = col - count; k < col; k++) {
             matches.add(`${row},${k}`);
           }
@@ -172,7 +174,7 @@ export function findMatches(board: Board): Set<string> {
         count = 1;
       }
     }
-    if (count >= 3) {
+    if (count >= 4) {
       for (let k = cols - count; k < cols; k++) {
         matches.add(`${row},${k}`);
       }
@@ -188,7 +190,7 @@ export function findMatches(board: Board): Set<string> {
       if (currType !== null && prevType !== null && currType === prevType) {
         count++;
       } else {
-        if (count >= 3) {
+        if (count >= 4) {
           for (let k = row - count; k < row; k++) {
             matches.add(`${k},${col}`);
           }
@@ -196,7 +198,7 @@ export function findMatches(board: Board): Set<string> {
         count = 1;
       }
     }
-    if (count >= 3) {
+    if (count >= 4) {
       for (let k = rows - count; k < rows; k++) {
         matches.add(`${k},${col}`);
       }
