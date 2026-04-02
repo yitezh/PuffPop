@@ -38,7 +38,21 @@ Component({
 
   observers: {
     'elementType, blockType, innerType'(elementType: number, blockType: string, innerType: number) {
+      // Skip display update while cell is in eliminating state to prevent
+      // the new emoji from flashing before the appearing animation starts.
+      if (this.data.state === 'eliminating') {
+        this._pendingUpdate = { elementType, blockType, innerType };
+        return;
+      }
       this._updateDisplay(elementType, blockType, innerType);
+    },
+    'state'(state: string) {
+      // When transitioning away from eliminating, apply any pending update
+      if (state !== 'eliminating' && this._pendingUpdate) {
+        const { elementType, blockType, innerType } = this._pendingUpdate;
+        this._pendingUpdate = null;
+        this._updateDisplay(elementType, blockType, innerType);
+      }
     },
   },
 
@@ -46,6 +60,9 @@ Component({
     emoji: '🍎',
     innerEmoji: '',
   },
+
+  /** Pending display update deferred while in eliminating state */
+  _pendingUpdate: null as { elementType: number; blockType: string; innerType: number } | null,
 
   lifetimes: {
     attached() {

@@ -43,7 +43,17 @@ Component({
     'board, cellSize'() {
       const board = this.data.board as number[][];
       const gridSize = board.length || 0;
-      this.setData({ boardSize: gridSize * this.data.cellSize });
+      const update: Record<string, any> = { boardSize: gridSize * this.data.cellSize };
+      // When board data changes externally (after a slide is processed),
+      // clear the transform offset so the row/column doesn't jump back
+      // to its pre-shift position before the new board renders.
+      if (this.data.activeDirection !== null) {
+        update.activeDirection = null;
+        update.activeIndex = -1;
+        update.offsetPx = 0;
+        update.snapping = false;
+      }
+      this.setData(update);
     },
   },
 
@@ -154,20 +164,25 @@ Component({
       const snappedPx = gridOffset * cellSize;
       this.setData({ offsetPx: snappedPx, snapping: true });
 
-      // After snap transition, reset visuals and fire event
+      // After snap transition, fire event.
+      // The transform reset is handled by the board observer when the
+      // parent updates the board property, so we don't reset here to
+      // avoid a flash where the row/column jumps back before the new
+      // board data arrives.
       setTimeout(() => {
-        this.setData({
-          activeDirection: null,
-          activeIndex: -1,
-          offsetPx: 0,
-          snapping: false,
-        });
-
         if (gridOffset !== 0) {
           this.triggerEvent('slide', {
             direction,
             index,
             offset: gridOffset,
+          });
+        } else {
+          // No effective slide — reset transform manually
+          this.setData({
+            activeDirection: null,
+            activeIndex: -1,
+            offsetPx: 0,
+            snapping: false,
           });
         }
       }, 300);

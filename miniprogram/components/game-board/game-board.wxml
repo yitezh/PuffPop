@@ -16,7 +16,10 @@
           style="width: {{cellSize}}px; height: {{cellSize}}px; transform: {{activeDirection === 'column' && activeIndex === col ? 'translateY(' + offsetPx + 'px)' : 'translateY(0)'}};transition: {{snapping && activeDirection === 'column' && activeIndex === col ? 'transform 0.3s ease' : 'none'}};"
         >
           <game-cell
-            elementType="{{cell}}"
+            elementType="{{cell.type ? -1 : cell}}"
+            blockType="{{cell.type || 'normal'}}"
+            countdown="{{cell.countdown || 0}}"
+            innerType="{{cell.innerElement >= 0 ? cell.innerElement : -1}}"
             size="{{cellSize - 4}}"
             state="{{cellStates[row][col] || 'normal'}}"
           />

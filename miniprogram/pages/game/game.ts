@@ -34,25 +34,42 @@ Page({
     return Array.from({ length: size }, () => Array(size).fill('normal'));
   },
 
-  onLoad() {
+  /** Whether to force a new game on next onShow */
+  _forceNew: false,
+
+  onLoad(options: Record<string, string | undefined>) {
+    if (options && options.new === '1') {
+      this._forceNew = true;
+      clearEndlessState();
+    }
+  },
+
+  onShow() {
     const highScore = loadHighScore();
 
-    // Try to restore saved endless game state
-    const saved = loadEndlessState();
-    if (saved && Array.isArray(saved.board) && saved.board.length === GRID_SIZE) {
-      this.setData({
-        board: saved.board,
-        score: saved.score,
-        elapsedTime: saved.elapsedTime,
-        highScore,
-        isNewRecord: false,
-        gameStatus: 'playing',
-        showResult: false,
-        cellStates: this._buildEmptyStates(GRID_SIZE),
-      });
-    } else {
+    if (this._forceNew) {
+      this._forceNew = false;
       this._initNewGame();
       this.setData({ highScore });
+    } else {
+      // Try to restore saved endless game state
+      const saved = loadEndlessState();
+      if (saved && Array.isArray(saved.board) && saved.board.length === GRID_SIZE) {
+        this.setData({
+          board: saved.board,
+          score: saved.score,
+          elapsedTime: saved.elapsedTime,
+          highScore,
+          isNewRecord: false,
+          gameStatus: 'playing',
+          showResult: false,
+          isAnimating: false,
+          cellStates: this._buildEmptyStates(GRID_SIZE),
+        });
+      } else {
+        this._initNewGame();
+        this.setData({ highScore });
+      }
     }
 
     this._startTimer();
@@ -225,6 +242,27 @@ Page({
   onBack() {
     // @ts-ignore — wx.navigateBack is available at runtime in WeChat Mini Program
     wx.navigateBack({ fail: () => { wx.reLaunch({ url: '/pages/index/index' }); } });
+  },
+
+  /** Back button tapped — show confirmation if game is in progress */
+  onBackTap() {
+    if (this.data.gameStatus === 'playing') {
+      // @ts-ignore
+      wx.showModal({
+        title: '确认退出',
+        content: '当前游戏进度将会保存，确定要退出吗？',
+        confirmText: '退出',
+        cancelText: '继续',
+        success: (res: { confirm: boolean }) => {
+          if (res.confirm) {
+            this._saveIfPlaying();
+            this.onBack();
+          }
+        },
+      });
+    } else {
+      this.onBack();
+    }
   },
 
   /** Save game state when page hides */

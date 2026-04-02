@@ -1,4 +1,8 @@
 <view class="game-page">
+  <view class="top-bar">
+    <view class="back-btn" bind:tap="onBackTap">← 返回</view>
+  </view>
+
   <view class="panel-area">
     <score-panel
       score="{{score}}"
