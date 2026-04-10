@@ -1,0 +1,30 @@
+<navigation-bar title="选择学段" back="{{true}}" color="black" background="#FFF"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <view class="page-title">📚 成语大侦探</view>
+    <view class="page-subtitle">选择学段开始挑战</view>
+
+    <view
+      wx:for="{{stages}}"
+      wx:key="stage"
+      class="stage-card {{item.unlocked ? 'unlocked' : 'locked'}}"
+      data-index="{{index}}"
+      bindtap="onStageTap"
+    >
+      <view class="card-header">
+        <text class="stage-name">{{item.name}}</text>
+        <text wx:if="{{!item.unlocked}}" class="lock-icon">🔒</text>
+      </view>
+      <view class="card-body">
+        <view class="progress-row">
+          <text class="progress-label">关卡进度</text>
+          <text class="progress-value">{{item.passedLevels}} / {{item.totalLevels}}</text>
+        </view>
+        <view class="progress-row">
+          <text class="progress-label">成语收集</text>
+          <text class="progress-value">已收集 {{item.collectedIdioms}} / {{item.totalIdioms}} 个成语</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</scroll-view>

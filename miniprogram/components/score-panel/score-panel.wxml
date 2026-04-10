@@ -1,4 +1,5 @@
-<view class="score-panel">
+<!-- Endless mode -->
+<view class="score-panel" wx:if="{{mode === 'endless'}}">
   <!-- Score -->
   <view class="panel-item">
     <text class="label">分数</text>
@@ -9,5 +10,26 @@
   <view class="panel-item">
     <text class="label">时间</text>
     <text class="value time-value">{{formattedTime}}</text>
+  </view>
+</view>
+
+<!-- Level mode -->
+<view class="score-panel" wx:if="{{mode === 'level'}}">
+  <!-- Lives -->
+  <view class="panel-item">
+    <text class="label">生命</text>
+    <view class="hearts-row">
+      <text
+        wx:for="{{heartsArray}}"
+        wx:key="index"
+        class="heart {{item.filled ? 'heart-filled' : 'heart-empty'}} {{item.removing ? 'heart-removing' : ''}}"
+      >{{item.filled ? '❤️' : '🤍'}}</text>
+    </view>
+  </view>
+
+  <!-- Countdown timer -->
+  <view class="panel-item" wx:if="{{showTimer}}">
+    <text class="label">剩余时间</text>
+    <text class="value time-value countdown-value">{{formattedCountdown}}</text>
   </view>
 </view>

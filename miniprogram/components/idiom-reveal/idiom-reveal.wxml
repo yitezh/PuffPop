@@ -1,0 +1,20 @@
+<view class="overlay {{animating ? 'overlay-show' : ''}}" wx:if="{{visible}}" catchtouchmove="noop">
+  <view class="card {{animating ? 'card-show' : ''}}">
+    <text class="idiom-text">{{idiom}}</text>
+    <text class="pinyin-text">{{pinyin}}</text>
+
+    <view class="divider"></view>
+
+    <view class="info-section">
+      <text class="info-label">释义</text>
+      <text class="info-content">{{explanation}}</text>
+    </view>
+
+    <view class="info-section" wx:if="{{origin}}">
+      <text class="info-label">出处</text>
+      <text class="info-content">{{origin}}</text>
+    </view>
+
+    <button class="continue-btn" bindtap="onContinue">继续</button>
+  </view>
+</view>

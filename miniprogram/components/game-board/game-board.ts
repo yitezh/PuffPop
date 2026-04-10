@@ -1,8 +1,25 @@
 /** Gesture direction threshold in px */
 const GESTURE_THRESHOLD = 10;
 
+/** Board padding in px (left + right) */
+const BOARD_PADDING = 24;
+
+/** Circled number labels for selection order */
+const CIRCLED_NUMBERS = ['①', '②', '③', '④'];
+
 Component({
   properties: {
+    // === Shared properties ===
+    mode: {
+      type: String,
+      value: 'slide', // 'slide' | 'tap'
+    },
+    disabled: {
+      type: Boolean,
+      value: false,
+    },
+
+    // === Slide mode properties ===
     board: {
       type: Array,
       value: [] as number[][],
@@ -10,10 +27,6 @@ Component({
     cellSize: {
       type: Number,
       value: 60,
-    },
-    disabled: {
-      type: Boolean,
-      value: false,
     },
     cellStates: {
       type: Array,
@@ -23,9 +36,20 @@ Component({
       type: Number,
       value: 0,
     },
+
+    // === Tap mode properties ===
+    levelBoard: {
+      type: Array,
+      value: [] as any[][],
+    },
+    selectedCells: {
+      type: Array,
+      value: [] as Array<{ row: number; col: number }>,
+    },
   },
 
   data: {
+    // === Slide mode data ===
     boardSize: 0,
     /** 'row' | 'column' | null — locked direction for current gesture */
     activeDirection: null as 'row' | 'column' | null,
@@ -41,10 +65,18 @@ Component({
     _startRow: -1,
     _startCol: -1,
     _tracking: false,
+
+    // === Tap mode data ===
+    tapCellSize: 60,
+    tapBoardSize: 0,
+    /** Computed cell data for tap mode rendering: cellState, selectionOrder per cell */
+    tapCellData: [] as Array<Array<{ cellState: string; selectionOrder: number }>>,
   },
 
   observers: {
+    // Slide mode observer
     'board, cellSize'() {
+      if (this.data.mode !== 'slide') return;
       const board = this.data.board as number[][];
       const gridSize = board.length || 0;
       const update: Record<string, any> = { boardSize: gridSize * this.data.cellSize };
@@ -59,9 +91,85 @@ Component({
       }
       this.setData(update);
     },
+
+    // Tap mode observer: recompute cell size and cell data when levelBoard or selectedCells change
+    'levelBoard, selectedCells'() {
+      if (this.data.mode !== 'tap') return;
+      this._computeTapLayout();
+    },
+
+    'mode'() {
+      if (this.data.mode === 'tap') {
+        this._computeTapLayout();
+      }
+    },
   },
 
   methods: {
+    // ============================================================
+    // Tap mode methods
+    // ============================================================
+
+    /** Compute tap mode layout: cell size and per-cell state data */
+    _computeTapLayout() {
+      const levelBoard = this.data.levelBoard as any[][];
+      const gridSize = levelBoard.length || 0;
+      if (gridSize === 0) {
+        this.setData({ tapCellSize: 60, tapBoardSize: 0, tapCellData: [] });
+        return;
+      }
+
+      // Calculate cell size to fit screen width
+      const sysInfo = wx.getSystemInfoSync();
+      const screenWidth = sysInfo.windowWidth;
+      const availableWidth = screenWidth - BOARD_PADDING;
+      const tapCellSize = Math.floor(availableWidth / gridSize);
+      const tapBoardSize = tapCellSize * gridSize;
+
+      // Build per-cell computed data (cellState + selectionOrder)
+      const selectedCells = this.data.selectedCells as Array<{ row: number; col: number }>;
+      const tapCellData: Array<Array<{ cellState: string; selectionOrder: number }>> = [];
+
+      for (let row = 0; row < gridSize; row++) {
+        const rowData: Array<{ cellState: string; selectionOrder: number }> = [];
+        for (let col = 0; col < gridSize; col++) {
+          const cell = levelBoard[row]?.[col];
+          let cellState = 'normal';
+          let selectionOrder = 0;
+
+          if (cell && cell.eliminated) {
+            cellState = 'empty';
+          } else {
+            // Check if this cell is in selectedCells
+            const selIdx = selectedCells.findIndex(
+              (sc) => sc.row === row && sc.col === col
+            );
+            if (selIdx >= 0) {
+              cellState = 'selected';
+              selectionOrder = selIdx + 1; // 1-based
+            }
+          }
+
+          rowData.push({ cellState, selectionOrder });
+        }
+        tapCellData.push(rowData);
+      }
+
+      this.setData({ tapCellSize, tapBoardSize, tapCellData });
+    },
+
+    /** Handle cell tap in tap mode */
+    onCellTap(e: WechatMiniprogram.TouchEvent) {
+      if (this.data.disabled) return;
+      const { row, col } = e.currentTarget.dataset;
+      if (row === undefined || col === undefined) return;
+      this.triggerEvent('cellTap', { row, col });
+    },
+
+    // ============================================================
+    // Slide mode methods (unchanged)
+    // ============================================================
+
     onTouchStart(e: WechatMiniprogram.TouchEvent) {
       if (this.data.disabled) return;
       const touch = e.touches[0];

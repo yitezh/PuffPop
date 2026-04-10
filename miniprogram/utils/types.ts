@@ -67,8 +67,8 @@ export interface SlideAction {
   offset: number;               // 移位格数（正数为右/下，负数为左/上）
 }
 
-/** 关卡配置 */
-export interface LevelConfig {
+/** 旧版关卡配置（无尽模式），重命名以兼容旧代码 */
+export interface EndlessLevelConfig {
   levelId: number;              // 关卡编号，从 1 开始
   gridSize: number;             // 网格尺寸 N
   typeCount: number;            // 元素种类数
@@ -126,4 +126,131 @@ export function isSpecialBlock(cell: Cell): cell is SpecialBlock {
 export function getMatchableType(cell: Cell): ElementType | null {
   if (typeof cell === 'number') return cell;
   return null;  // 特殊方块不参与匹配
+}
+
+// ============================================================
+// 关卡模式类型定义（成语大侦探）
+// ============================================================
+
+/** 学段标识 */
+export type SchoolStage = 'primary' | 'middle' | 'high';
+
+/** 干扰字策略 */
+export type FillerStrategy = 'random' | 'similar' | 'phonetic' | 'radical';
+
+/** 线索类型：释义 或 典故出处 */
+export type ClueType = 'definition' | 'origin';
+
+/** 成语词条 */
+export interface IdiomEntry {
+  word: string;                 // 成语文字（4字）
+  pinyin: string;               // 拼音
+  explanation: string;          // 释义
+  origin?: string;              // 典故/出处
+}
+
+/** 线索配置 */
+export interface ClueConfig {
+  idiomWord: string;            // 目标成语
+  clueType: ClueType;          // 线索类型
+  clueText: string;            // 线索文本（释义或典故）
+  inkCoverage: number;         // 墨块覆盖率 0.0~1.0
+}
+
+/** 干扰字策略配置 */
+export interface FillerStrategyConfig {
+  primary: FillerStrategy;
+  secondary?: {
+    strategy: FillerStrategy;
+    weight: number;             // 使用次要策略的概率 0.0~1.0
+  };
+}
+
+/** 关卡模式棋盘格子 */
+export interface LevelCell {
+  char: string;                 // 汉字字符
+  idiomId?: string;             // 所属成语（干扰字无此字段）
+  charIndex?: number;           // 在成语中的位置 0~3（干扰字无此字段）
+  eliminated: boolean;          // 是否已消除
+}
+
+/** 关卡模式棋盘 */
+export type LevelBoard = LevelCell[][];
+
+/** 关卡配置（关卡模式） */
+export interface LevelConfig {
+  levelId: number;              // 关卡编号
+  stage: SchoolStage;           // 所属学段
+  gridSize: number;             // 棋盘大小 4~8
+  clues: ClueConfig[];          // 线索列表
+  timeLimit: number;            // 限时秒数，0=无限时
+  maxWrongAttempts: number;     // 最大错误次数（生命数）
+  hintCount: number;            // 提示次数
+  fillerStrategy: FillerStrategyConfig;
+  title?: string;               // 关卡标题
+  isMilestone?: boolean;        // 是否为里程碑关卡
+}
+
+/** 关卡模式游戏状态 */
+export interface LevelGameState {
+  stage: SchoolStage;
+  levelId: number;
+  board: LevelBoard;
+  elapsedTime: number;          // 已用时间（秒）
+  remainingTime: number;        // 剩余时间（秒）
+  wrongAttempts: number;        // 错误次数
+  hintsRemaining: number;       // 剩余提示次数
+  currentClueIndex: number;     // 当前线索索引
+  matchedIdioms: string[];      // 已匹配的成语列表
+  selectedCells: Position[];    // 当前选中的格子
+}
+
+/** 单个学段的进度 */
+export interface StageProgress {
+  highestUnlocked: number;      // 已解锁的最高关卡编号
+  passedLevels: number[];       // 已通关的关卡编号列表
+}
+
+/** 关卡模式总进度 */
+export interface LevelModeProgress {
+  unlockedStages: SchoolStage[];                    // 已解锁的学段
+  stageProgress: Record<SchoolStage, StageProgress>; // 各学段进度
+}
+
+/** 学段信息（用于 UI 展示） */
+export interface StageInfo {
+  stage: SchoolStage;
+  name: string;                 // 显示名称（如"小学篇"）
+  unlocked: boolean;
+  totalLevels: number;
+  passedLevels: number;
+  collectedIdioms: number;
+  totalIdioms: number;
+}
+
+/** 已收集的成语 */
+export interface CollectedIdiom {
+  word: string;
+  pinyin: string;
+  explanation: string;
+  origin?: string;
+  firstCollectedAt: number;     // 首次收集时间戳
+  collectedCount: number;       // 收集次数
+  stage: SchoolStage;           // 收集时所在学段
+}
+
+/** 成语收集册 */
+export interface IdiomCollection {
+  idioms: Record<string, CollectedIdiom>;  // word → CollectedIdiom
+  totalCount: number;
+}
+
+/** 提示类型 */
+export type HintType = 'reduceInk' | 'highlightFirst';
+
+/** 提示动作 */
+export interface HintAction {
+  type: HintType;
+  /** reduceInk: 新的 inkCoverage 值；highlightFirst: 首字在棋盘上的位置 */
+  payload: number | Position;
 }

@@ -22,3 +22,16 @@
   padding: 2px;
   will-change: transform;
 }
+
+/* Tap mode board — no overflow hidden needed for transforms */
+.tap-board {
+  overflow: visible;
+}
+
+.tap-board .board-row {
+  will-change: auto;
+}
+
+.tap-board .cell-wrapper {
+  will-change: auto;
+}

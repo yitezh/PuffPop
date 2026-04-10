@@ -1,11 +1,10 @@
 <!--index.wxml-->
-<navigation-bar title="滑动消除" back="{{false}}" color="black" background="#FFF"></navigation-bar>
+<navigation-bar title="成语大侦探" back="{{false}}" color="black" background="#FFF"></navigation-bar>
 <scroll-view class="scrollarea" scroll-y type="list">
   <view class="container">
-    <view class="game-title">🎮 滑动消除</view>
-    <view class="game-subtitle">整行整列循环滑动，三消挑战</view>
-    <button class="start-btn" bindtap="onStartGame">开始游戏</button>
-    <button class="start-btn continue-btn" wx:if="{{hasSavedGame}}" bindtap="onContinueGame">继续游戏</button>
-    <view class="high-score" wx:if="{{highScore > 0}}">最高分: {{highScore}}</view>
+    <view class="game-title">📚 成语大侦探</view>
+    <view class="game-subtitle">释义猜词，点选消除</view>
+    <button class="start-btn" bindtap="onLevelMode">开始闯关</button>
+    <button class="start-btn collection-btn" bindtap="onCollection">📖 成语收集册</button>
   </view>
 </scroll-view>

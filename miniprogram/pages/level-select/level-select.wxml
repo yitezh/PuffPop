@@ -1,0 +1,30 @@
+<navigation-bar title="{{stageName}}" back="{{true}}" color="black" background="#FFF"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <!-- 收集进度条 -->
+    <view class="progress-section">
+      <text class="progress-text">已收集 {{collectedCount}} / {{totalIdioms}} 个成语</text>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+    </view>
+
+    <!-- 关卡网格 -->
+    <view class="level-grid">
+      <view
+        wx:for="{{levels}}"
+        wx:key="levelId"
+        class="level-item {{item.status}}"
+        data-index="{{index}}"
+        bindtap="onLevelTap"
+      >
+        <view class="level-icon">
+          <text wx:if="{{item.status === 'passed'}}">✓</text>
+          <text wx:elif="{{item.status === 'unlocked'}}">{{item.levelId}}</text>
+          <text wx:else>🔒</text>
+        </view>
+        <text class="level-label" wx:if="{{item.title}}">{{item.title}}</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>

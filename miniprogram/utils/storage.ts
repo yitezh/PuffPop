@@ -1,4 +1,14 @@
-import { GameState, LevelProgress, EndlessGameState } from './types';
+import {
+  GameState,
+  LevelProgress,
+  EndlessGameState,
+  LevelModeProgress,
+  LevelGameState,
+  IdiomCollection,
+  IdiomEntry,
+  SchoolStage,
+  CollectedIdiom,
+} from './types';
 
 const GAME_STATE_KEY = 'GAME_STATE';
 const LEVEL_PROGRESS_KEY = 'LEVEL_PROGRESS';
@@ -184,4 +194,195 @@ export function clearEndlessState(): void {
   } catch {
     // ignore
   }
+}
+
+// ============================================================
+// 关卡模式存储（Level Mode Storage）
+// ============================================================
+
+const LEVEL_MODE_PROGRESS_KEY = 'LEVEL_MODE_PROGRESS';
+const LEVEL_GAME_STATE_PREFIX = 'LEVEL_GAME_STATE_';
+const IDIOM_COLLECTION_KEY = 'IDIOM_COLLECTION';
+
+const VALID_STAGES: SchoolStage[] = ['primary', 'middle', 'high'];
+
+const DEFAULT_LEVEL_MODE_PROGRESS: LevelModeProgress = {
+  unlockedStages: ['primary'],
+  stageProgress: {
+    primary: { highestUnlocked: 1, passedLevels: [] },
+    middle: { highestUnlocked: 1, passedLevels: [] },
+    high: { highestUnlocked: 1, passedLevels: [] },
+  },
+};
+
+const DEFAULT_IDIOM_COLLECTION: IdiomCollection = {
+  idioms: {},
+  totalCount: 0,
+};
+
+// ---- LevelModeProgress 序列化/反序列化 (pure functions) ----
+
+export function serializeLevelModeProgress(p: LevelModeProgress): string {
+  return JSON.stringify(p);
+}
+
+export function deserializeLevelModeProgress(json: string): LevelModeProgress | null {
+  try {
+    const parsed = JSON.parse(json);
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !Array.isArray(parsed.unlockedStages) ||
+      !parsed.stageProgress ||
+      typeof parsed.stageProgress !== 'object'
+    ) {
+      return null;
+    }
+    // Validate each stage progress entry
+    for (const stage of VALID_STAGES) {
+      const sp = parsed.stageProgress[stage];
+      if (
+        !sp ||
+        typeof sp !== 'object' ||
+        typeof sp.highestUnlocked !== 'number' ||
+        !Array.isArray(sp.passedLevels)
+      ) {
+        return null;
+      }
+    }
+    return parsed as LevelModeProgress;
+  } catch {
+    return null;
+  }
+}
+
+// ---- LevelGameState 序列化/反序列化 (pure functions) ----
+
+export function serializeLevelGameState(s: LevelGameState): string {
+  return JSON.stringify(s);
+}
+
+export function deserializeLevelGameState(json: string): LevelGameState | null {
+  try {
+    const parsed = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    // Validate required fields and types
+    if (!VALID_STAGES.includes(parsed.stage)) return null;
+    if (typeof parsed.levelId !== 'number') return null;
+    if (!Array.isArray(parsed.board)) return null;
+    if (typeof parsed.elapsedTime !== 'number') return null;
+    if (typeof parsed.remainingTime !== 'number') return null;
+    if (typeof parsed.wrongAttempts !== 'number') return null;
+    if (typeof parsed.hintsRemaining !== 'number') return null;
+    if (typeof parsed.currentClueIndex !== 'number') return null;
+    if (!Array.isArray(parsed.matchedIdioms)) return null;
+    if (!Array.isArray(parsed.selectedCells)) return null;
+
+    return parsed as LevelGameState;
+  } catch {
+    return null;
+  }
+}
+
+// ---- LevelModeProgress wx API 封装 ----
+
+export function saveLevelModeProgress(progress: LevelModeProgress): void {
+  wx.setStorageSync(LEVEL_MODE_PROGRESS_KEY, serializeLevelModeProgress(progress));
+}
+
+export function loadLevelModeProgress(): LevelModeProgress {
+  try {
+    const json = wx.getStorageSync(LEVEL_MODE_PROGRESS_KEY);
+    if (!json) return JSON.parse(JSON.stringify(DEFAULT_LEVEL_MODE_PROGRESS));
+    return deserializeLevelModeProgress(json) ?? JSON.parse(JSON.stringify(DEFAULT_LEVEL_MODE_PROGRESS));
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_LEVEL_MODE_PROGRESS));
+  }
+}
+
+// ---- LevelGameState wx API 封装 ----
+
+export function saveLevelGameState(state: LevelGameState): void {
+  const key = `${LEVEL_GAME_STATE_PREFIX}${state.stage}_${state.levelId}`;
+  wx.setStorageSync(key, serializeLevelGameState(state));
+}
+
+export function loadLevelGameState(stage: SchoolStage, levelId: number): LevelGameState | null {
+  try {
+    const key = `${LEVEL_GAME_STATE_PREFIX}${stage}_${levelId}`;
+    const json = wx.getStorageSync(key);
+    if (!json) return null;
+    return deserializeLevelGameState(json);
+  } catch {
+    return null;
+  }
+}
+
+export function clearLevelGameState(stage: SchoolStage, levelId: number): void {
+  try {
+    const key = `${LEVEL_GAME_STATE_PREFIX}${stage}_${levelId}`;
+    wx.removeStorageSync(key);
+  } catch {
+    // ignore
+  }
+}
+
+// ---- 成语收集册 wx API 封装 ----
+
+function serializeCollection(c: IdiomCollection): string {
+  return JSON.stringify(c);
+}
+
+function deserializeCollection(json: string): IdiomCollection | null {
+  try {
+    const parsed = JSON.parse(json);
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof parsed.idioms !== 'object' ||
+      parsed.idioms === null ||
+      typeof parsed.totalCount !== 'number'
+    ) {
+      return null;
+    }
+    return parsed as IdiomCollection;
+  } catch {
+    return null;
+  }
+}
+
+export function loadCollection(): IdiomCollection {
+  try {
+    const json = wx.getStorageSync(IDIOM_COLLECTION_KEY);
+    if (!json) return JSON.parse(JSON.stringify(DEFAULT_IDIOM_COLLECTION));
+    return deserializeCollection(json) ?? JSON.parse(JSON.stringify(DEFAULT_IDIOM_COLLECTION));
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_IDIOM_COLLECTION));
+  }
+}
+
+export function addToCollection(idiom: IdiomEntry, stage: SchoolStage): void {
+  const collection = loadCollection();
+  const existing = collection.idioms[idiom.word];
+
+  if (existing) {
+    existing.collectedCount += 1;
+  } else {
+    const entry: CollectedIdiom = {
+      word: idiom.word,
+      pinyin: idiom.pinyin,
+      explanation: idiom.explanation,
+      stage,
+      firstCollectedAt: Date.now(),
+      collectedCount: 1,
+    };
+    if (idiom.origin) {
+      entry.origin = idiom.origin;
+    }
+    collection.idioms[idiom.word] = entry;
+    collection.totalCount += 1;
+  }
+
+  wx.setStorageSync(IDIOM_COLLECTION_KEY, serializeCollection(collection));
 }

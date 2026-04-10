@@ -1,291 +1,370 @@
-import { createBoard, shiftRow, shiftColumn, resolveBoard, isEffectiveSlide, tickBombs, tickLockSlideCount } from '../../utils/game-engine';
-import { getDifficultyPhase } from '../../utils/difficulty-manager';
-import { saveEndlessState, loadEndlessState, clearEndlessState, saveHighScore, loadHighScore } from '../../utils/storage';
-import { Board, EliminationStep, DifficultyPhase } from '../../utils/types';
+import { saveLevelGameState, loadLevelGameState, clearLevelGameState, addToCollection, saveLevelModeProgress, loadLevelModeProgress } from '../../utils/storage';
+import { generateLevel, validateSelection, eliminateCells, checkLevelStatus, getHintAction, updateUnlockProgress } from '../../utils/level-engine';
+import { getTemplate, getStageTemplates } from '../../utils/level-templates';
+import { getIdiomList, getIdiomDict } from '../../utils/idiom-data';
+import { SchoolStage, LevelBoard, LevelConfig, LevelGameState, Position, ClueConfig } from '../../utils/types';
 
-/** Default cell size in px */
-const DEFAULT_CELL_SIZE = 44;
-
-/** Grid size for endless mode */
-const GRID_SIZE = 7;
-
-/** Initial type count for endless mode */
-const INITIAL_TYPE_COUNT = 4;
+const idiomDict = getIdiomDict();
 
 Page({
   data: {
-    board: [] as Board,
-    score: 0,
-    elapsedTime: 0,
-    highScore: 0,
-    isNewRecord: false,
-    isAnimating: false,
-    gameStatus: 'playing' as 'playing' | 'gameover',
-    showResult: false,
-    cellSize: DEFAULT_CELL_SIZE,
-    cellStates: [] as string[][],
-    comboLevel: 0,
-    comboVisible: false,
-    scorePopup: '',
-    scorePopupVisible: false,
+    levelBoard: [] as LevelBoard,
+    selectedCells: [] as Position[],
+    levelConfig: null as LevelConfig | null,
+    levelTitle: '',
+    currentClueIndex: 0,
+    matchedIdioms: [] as string[],
+    wrongAttempts: 0,
+    remainingTime: 0,
+    hintsRemaining: 0,
+    levelElapsedTime: 0,
+    levelGameStatus: 'playing' as 'playing' | 'passed' | 'failed',
+    levelFailReason: '' as '' | 'timeout' | 'noLives',
+    showLevelResult: false,
+    idiomRevealVisible: false,
+    revealIdiom: '',
+    revealPinyin: '',
+    revealExplanation: '',
+    revealOrigin: '',
+    clueText: '',
+    clueType: 'definition' as 'definition' | 'origin',
+    clueIdiomText: '',
+    clueInkCoverage: 0.5,
+    clueRevealed: false,
+    clueTotalCount: 0,
+    hintUsedForCurrentIdiom: false,
+    highlightedCell: null as Position | null,
+    levelStage: 'primary' as SchoolStage,
+    levelId: 1,
+    levelCollectedIdioms: [] as string[],
   },
 
-  /** Timer interval ID */
-  _timerId: null as number | null,
-
-  /** Build an empty cellStates grid filled with 'normal' */
-  _buildEmptyStates(size: number): string[][] {
-    return Array.from({ length: size }, () => Array(size).fill('normal'));
-  },
-
-  /** Whether to force a new game on next onShow */
-  _forceNew: false,
+  _levelTimerId: null as number | null,
+  _highlightTimerId: null as number | null,
 
   onLoad(options: Record<string, string | undefined>) {
-    if (options && options.new === '1') {
-      this._forceNew = true;
-      clearEndlessState();
-    }
+    const stage = (options?.stage || 'primary') as SchoolStage;
+    const levelId = parseInt(options?.level || '1', 10);
+    this.setData({ levelStage: stage, levelId });
+    this._initLevelMode(stage, levelId);
   },
 
-  onShow() {
-    const highScore = loadHighScore();
-
-    if (this._forceNew) {
-      this._forceNew = false;
-      this._initNewGame();
-      this.setData({ highScore });
-    } else {
-      // Try to restore saved endless game state
-      const saved = loadEndlessState();
-      if (saved && Array.isArray(saved.board) && saved.board.length === GRID_SIZE) {
-        this.setData({
-          board: saved.board,
-          score: saved.score,
-          elapsedTime: saved.elapsedTime,
-          highScore,
-          isNewRecord: false,
-          gameStatus: 'playing',
-          showResult: false,
-          isAnimating: false,
-          cellStates: this._buildEmptyStates(GRID_SIZE),
-        });
-      } else {
-        this._initNewGame();
-        this.setData({ highScore });
-      }
-    }
-
-    this._startTimer();
-  },
-
-  /** Initialize a fresh endless mode game */
-  _initNewGame() {
-    const board = createBoard(GRID_SIZE, INITIAL_TYPE_COUNT);
-    this.setData({
-      board,
-      score: 0,
-      elapsedTime: 0,
-      isAnimating: false,
-      gameStatus: 'playing' as 'playing' | 'gameover',
-      showResult: false,
-      isNewRecord: false,
-      cellStates: this._buildEmptyStates(GRID_SIZE),
-    });
-  },
-
-  /** Start the elapsed time timer */
-  _startTimer() {
-    this._clearTimer();
-    this._timerId = setInterval(() => {
-      if (this.data.gameStatus !== 'playing') return;
-      this.setData({ elapsedTime: this.data.elapsedTime + 1 });
-    }, 1000) as unknown as number;
-  },
-
-  /** Clear the timer */
-  _clearTimer() {
-    if (this._timerId !== null) {
-      clearInterval(this._timerId);
-      this._timerId = null;
-    }
-  },
-
-  /** Handle slide event from GameBoard */
-  onSlide(e: WechatMiniprogram.CustomEvent<{ direction: 'row' | 'column'; index: number; offset: number }>) {
-    if (this.data.isAnimating || this.data.gameStatus !== 'playing') return;
-
-    const { direction, index, offset: rawOffset } = e.detail;
-    const offset = Math.max(-1, Math.min(1, rawOffset));
-    const { board } = this.data;
-
-    // Apply cyclic shift
-    let newBoard: Board;
-    if (direction === 'row') {
-      newBoard = shiftRow(board, index, offset);
-    } else {
-      newBoard = shiftColumn(board, index, offset);
-    }
-
-    // Only process special block logic on effective slides
-    if (isEffectiveSlide(offset, GRID_SIZE)) {
-      // Get current difficulty phase
-      const phase: DifficultyPhase = getDifficultyPhase(this.data.elapsedTime);
-
-      // Tick lock slide counts for the affected row/column
-      newBoard = tickLockSlideCount(newBoard, direction, index, phase.typeCount);
-
-      // Tick bomb countdowns
-      const bombResult = tickBombs(newBoard);
-      newBoard = bombResult.board;
-
-      if (bombResult.exploded) {
-        // Show the board state then trigger game over
-        this.setData({ board: newBoard, cellStates: this._buildEmptyStates(GRID_SIZE) });
-        this._gameOver();
-        return;
-      }
-
-      // Resolve the board with current difficulty phase
-      const result = resolveBoard(newBoard, phase.typeCount, phase);
-      if (result.steps.length === 0) {
-        this.setData({ board: newBoard, cellStates: this._buildEmptyStates(GRID_SIZE) });
-        return;
-      }
-
-      // Show the shifted board first, then animate elimination steps
-      this.setData({ isAnimating: true, board: newBoard, cellStates: this._buildEmptyStates(GRID_SIZE) });
-      setTimeout(() => {
-        this._playSteps(result.steps, 0, this.data.score);
-      }, 150);
-    } else {
-      // Non-effective slide: just update the board
-      this.setData({ board: newBoard, cellStates: this._buildEmptyStates(GRID_SIZE) });
-    }
-  },
-
-  /** Play elimination steps one by one with animation delays */
-  _playSteps(steps: EliminationStep[], idx: number, runningScore: number) {
-    if (idx >= steps.length) {
-      const finalBoard = steps[steps.length - 1].boardAfter;
-      const size = finalBoard.length;
-      this.setData({
-        board: finalBoard,
-        score: runningScore,
-        isAnimating: false,
-        cellStates: this._buildEmptyStates(size),
-        comboLevel: 0,
-        comboVisible: false,
-      });
+  _initLevelMode(stage: SchoolStage, levelId: number) {
+    const saved = loadLevelGameState(stage, levelId);
+    if (saved) {
+      this._restoreLevelState(saved);
       return;
     }
 
-    const step = steps[idx];
-    const scoreAfter = runningScore + step.score;
-    const size = (this.data.board as Board).length;
-    const combo = idx + 1; // 1-based combo level
-
-    // Phase 1: Mark matched cells as 'eliminating', show combo & score popup
-    const elimStates = this._buildEmptyStates(size);
-    for (const pos of step.matches) {
-      elimStates[pos.row][pos.col] = 'eliminating';
+    const template = getTemplate(stage, levelId);
+    if (!template) {
+      wx.showToast({ title: '关卡不存在', icon: 'none' });
+      setTimeout(() => { this.onBack(); }, 1500);
+      return;
     }
 
-    const update: Record<string, any> = { cellStates: elimStates };
+    const stageTemplates = getStageTemplates(stage);
+    const idiomList = getIdiomList(stage);
+    const { config, board } = generateLevel(template, stage, stageTemplates.clueType, idiomList, idiomDict);
 
-    // Show combo indicator for combo >= 2
-    if (combo >= 2) {
-      update.comboLevel = combo;
-      update.comboVisible = true;
-    }
+    const firstClue = config.clues[0];
+    this.setData({
+      levelConfig: config,
+      levelBoard: board,
+      selectedCells: [],
+      currentClueIndex: 0,
+      matchedIdioms: [],
+      wrongAttempts: 0,
+      remainingTime: config.timeLimit,
+      hintsRemaining: config.hintCount,
+      levelElapsedTime: 0,
+      levelGameStatus: 'playing',
+      levelFailReason: '',
+      showLevelResult: false,
+      idiomRevealVisible: false,
+      hintUsedForCurrentIdiom: false,
+      highlightedCell: null,
+      levelTitle: config.title || `第 ${levelId} 关`,
+      levelCollectedIdioms: [],
+      clueText: firstClue.clueText,
+      clueType: firstClue.clueType,
+      clueIdiomText: firstClue.idiomWord,
+      clueInkCoverage: firstClue.inkCoverage,
+      clueRevealed: false,
+      clueTotalCount: config.clues.length,
+    });
 
-    // Show score popup
-    update.scorePopup = `+${step.score}`;
-    update.scorePopupVisible = true;
-
-    this.setData(update);
-
-    // Hide score popup after a short delay
-    setTimeout(() => {
-      this.setData({ scorePopupVisible: false });
-    }, 350);
-
-    setTimeout(() => {
-      // Phase 2: Show the post-gravity+fill board with new cells as 'appearing'
-      const appearStates = this._buildEmptyStates(step.boardAfter.length);
-      for (const pos of step.newCells) {
-        appearStates[pos.row][pos.col] = 'appearing';
-      }
-      for (const mov of step.movements) {
-        appearStates[mov.to.row][mov.to.col] = 'appearing';
-      }
-      this.setData({
-        board: step.boardAfter,
-        score: scoreAfter,
-        cellStates: appearStates,
-      });
-
-      setTimeout(() => {
-        // Phase 3: Reset states, proceed to next combo step
-        this.setData({
-          cellStates: this._buildEmptyStates(step.boardAfter.length),
-          comboVisible: false,
-        });
-        this._playSteps(steps, idx + 1, scoreAfter);
-      }, 300);
-    }, 400);
+    this._startLevelTimer();
   },
 
-  /** Trigger game over */
-  _gameOver() {
-    this._clearTimer();
-
-    const currentScore = this.data.score;
-    const currentHigh = loadHighScore();
-    const isNewRecord = currentScore > currentHigh;
-
-    if (isNewRecord) {
-      saveHighScore(currentScore);
+  _restoreLevelState(saved: LevelGameState) {
+    const stage = saved.stage;
+    const levelId = saved.levelId;
+    const template = getTemplate(stage, levelId);
+    if (!template) {
+      wx.showToast({ title: '关卡不存在', icon: 'none' });
+      setTimeout(() => { this.onBack(); }, 1500);
+      return;
     }
 
-    clearEndlessState();
+    const stageTemplates = getStageTemplates(stage);
+    const idiomList = getIdiomList(stage);
+
+    const idiomWordsOnBoard = new Set<string>();
+    for (const row of saved.board) {
+      for (const cell of row) {
+        if (cell.idiomId) idiomWordsOnBoard.add(cell.idiomId);
+      }
+    }
+
+    const clueType = stageTemplates.clueType;
+    const clues: ClueConfig[] = [];
+    for (const word of idiomWordsOnBoard) {
+      const entry = idiomList.find(e => e.word === word);
+      clues.push({
+        idiomWord: word,
+        clueType,
+        clueText: entry ? (clueType === 'origin' ? (entry.origin || entry.explanation) : entry.explanation) : '',
+        inkCoverage: template.inkCoverage,
+      });
+    }
+
+    const config: LevelConfig = {
+      levelId: template.levelId, stage, gridSize: template.gridSize, clues,
+      timeLimit: template.timeLimit, maxWrongAttempts: template.maxWrongAttempts,
+      hintCount: template.hintCount, fillerStrategy: template.fillerStrategy,
+      title: template.title, isMilestone: template.isMilestone,
+    };
+
+    const currentClue = config.clues[saved.currentClueIndex] || config.clues[0];
+    this.setData({
+      levelConfig: config, levelBoard: saved.board, selectedCells: saved.selectedCells,
+      currentClueIndex: saved.currentClueIndex, matchedIdioms: saved.matchedIdioms,
+      wrongAttempts: saved.wrongAttempts, remainingTime: saved.remainingTime,
+      hintsRemaining: saved.hintsRemaining, levelElapsedTime: saved.elapsedTime,
+      levelGameStatus: 'playing', levelFailReason: '', showLevelResult: false,
+      idiomRevealVisible: false, hintUsedForCurrentIdiom: false, highlightedCell: null,
+      levelTitle: config.title || `第 ${levelId} 关`, levelCollectedIdioms: [],
+      clueText: currentClue.clueText, clueType: currentClue.clueType,
+      clueIdiomText: currentClue.idiomWord, clueInkCoverage: currentClue.inkCoverage,
+      clueRevealed: false, clueTotalCount: config.clues.length,
+    });
+
+    this._startLevelTimer();
+  },
+
+  _startLevelTimer() {
+    this._clearLevelTimer();
+    const config = this.data.levelConfig;
+    if (!config) return;
+
+    this._levelTimerId = setInterval(() => {
+      if (this.data.levelGameStatus !== 'playing') return;
+      if (this.data.idiomRevealVisible) return;
+
+      const newElapsed = this.data.levelElapsedTime + 1;
+      const update: Record<string, any> = { levelElapsedTime: newElapsed };
+
+      if (config.timeLimit > 0) {
+        const newRemaining = this.data.remainingTime - 1;
+        update.remainingTime = newRemaining;
+        if (newRemaining <= 0) {
+          update.remainingTime = 0;
+          this.setData(update);
+          this._levelFailed('timeout');
+          return;
+        }
+      }
+      this.setData(update);
+    }, 1000) as unknown as number;
+  },
+
+  _clearLevelTimer() {
+    if (this._levelTimerId !== null) {
+      clearInterval(this._levelTimerId);
+      this._levelTimerId = null;
+    }
+  },
+
+  onCellTap(e: WechatMiniprogram.CustomEvent<{ row: number; col: number }>) {
+    if (this.data.idiomRevealVisible) return;
+    if (this.data.levelGameStatus !== 'playing') return;
+
+    const { row, col } = e.detail;
+    const board = this.data.levelBoard;
+    const cell = board[row]?.[col];
+    if (!cell || cell.eliminated) return;
+
+    const selectedCells = [...this.data.selectedCells];
+    const existingIdx = selectedCells.findIndex(sc => sc.row === row && sc.col === col);
+    if (existingIdx >= 0) {
+      selectedCells.splice(existingIdx, 1);
+      this.setData({ selectedCells });
+      return;
+    }
+    if (selectedCells.length >= 4) return;
+
+    selectedCells.push({ row, col });
+    this.setData({ selectedCells });
+
+    if (selectedCells.length === 4) {
+      this._validateLevelSelection(selectedCells);
+    }
+  },
+
+  _validateLevelSelection(selectedCells: Position[]) {
+    const config = this.data.levelConfig;
+    if (!config) return;
+    const currentClue = config.clues[this.data.currentClueIndex];
+    if (!currentClue) return;
+
+    const result = validateSelection(this.data.levelBoard, selectedCells, currentClue.idiomWord, idiomDict);
+    if (result.valid) {
+      this._onCorrectSelection(selectedCells, currentClue);
+    } else {
+      this._onWrongSelection(result.message);
+    }
+  },
+
+  _onCorrectSelection(selectedCells: Position[], clue: ClueConfig) {
+    const board = this.data.levelBoard;
+    eliminateCells(board, selectedCells);
+
+    const matchedIdioms = [...this.data.matchedIdioms, clue.idiomWord];
+    const collectedIdioms = [...this.data.levelCollectedIdioms, clue.idiomWord];
+    const idiomList = getIdiomList(this.data.levelStage);
+    const idiomEntry = idiomList.find(e => e.word === clue.idiomWord);
+
+    if (idiomEntry) addToCollection(idiomEntry, this.data.levelStage);
 
     this.setData({
-      gameStatus: 'gameover' as 'playing' | 'gameover',
-      showResult: true,
-      isNewRecord,
-      highScore: isNewRecord ? currentScore : currentHigh,
+      levelBoard: [...board], selectedCells: [], matchedIdioms,
+      levelCollectedIdioms: collectedIdioms, clueRevealed: true,
     });
+
+    setTimeout(() => {
+      this.setData({
+        idiomRevealVisible: true, revealIdiom: clue.idiomWord,
+        revealPinyin: idiomEntry?.pinyin || '', revealExplanation: idiomEntry?.explanation || clue.clueText,
+        revealOrigin: idiomEntry?.origin || '',
+      });
+    }, 800);
   },
 
-  /** Retry: reset and start a new game */
-  onRetry() {
-    clearEndlessState();
-    this.setData({ showResult: false });
-    this._initNewGame();
-    this._startTimer();
+  _onWrongSelection(message: string) {
+    const config = this.data.levelConfig!;
+    const newWrongAttempts = this.data.wrongAttempts + 1;
+    this.setData({ wrongAttempts: newWrongAttempts, selectedCells: [] });
+    wx.showToast({ title: message, icon: 'none', duration: 2000 });
+    if (newWrongAttempts >= config.maxWrongAttempts) this._levelFailed('noLives');
   },
 
-  /** Go back to home page */
+  onIdiomRevealContinue() {
+    const config = this.data.levelConfig!;
+    const nextIndex = this.data.currentClueIndex + 1;
+    this.setData({ idiomRevealVisible: false });
+
+    if (this.data.matchedIdioms.length >= config.clues.length) {
+      this._levelPassed();
+      return;
+    }
+
+    if (nextIndex < config.clues.length) {
+      const nextClue = config.clues[nextIndex];
+      this.setData({
+        currentClueIndex: nextIndex, clueText: nextClue.clueText, clueType: nextClue.clueType,
+        clueIdiomText: nextClue.idiomWord, clueInkCoverage: nextClue.inkCoverage,
+        clueRevealed: false, hintUsedForCurrentIdiom: false, highlightedCell: null,
+      });
+    }
+  },
+
+  _levelPassed() {
+    this._clearLevelTimer();
+    const progress = loadLevelModeProgress();
+    const stageProgress = progress.stageProgress[this.data.levelStage];
+    const updated = updateUnlockProgress(stageProgress, this.data.levelId);
+    progress.stageProgress[this.data.levelStage] = updated;
+
+    const stageTemplates = getStageTemplates(this.data.levelStage);
+    const lastLevel = stageTemplates.templates[stageTemplates.templates.length - 1];
+    if (lastLevel && this.data.levelId === lastLevel.levelId) {
+      if (this.data.levelStage === 'primary' && !progress.unlockedStages.includes('middle')) {
+        progress.unlockedStages.push('middle');
+      } else if (this.data.levelStage === 'middle' && !progress.unlockedStages.includes('high')) {
+        progress.unlockedStages.push('high');
+      }
+    }
+
+    saveLevelModeProgress(progress);
+    clearLevelGameState(this.data.levelStage, this.data.levelId);
+    this.setData({ levelGameStatus: 'passed', showLevelResult: true });
+  },
+
+  _levelFailed(reason: 'timeout' | 'noLives') {
+    this._clearLevelTimer();
+    clearLevelGameState(this.data.levelStage, this.data.levelId);
+    this.setData({ levelGameStatus: 'failed', levelFailReason: reason, showLevelResult: true });
+  },
+
+  onHintTap() {
+    if (this.data.hintsRemaining <= 0 || this.data.levelGameStatus !== 'playing' || this.data.idiomRevealVisible) return;
+    const config = this.data.levelConfig!;
+    const currentClue = config.clues[this.data.currentClueIndex];
+    if (!currentClue) return;
+
+    const state: LevelGameState = {
+      stage: this.data.levelStage, levelId: this.data.levelId, board: this.data.levelBoard,
+      elapsedTime: this.data.levelElapsedTime, remainingTime: this.data.remainingTime,
+      wrongAttempts: this.data.wrongAttempts, hintsRemaining: this.data.hintsRemaining,
+      currentClueIndex: this.data.currentClueIndex, matchedIdioms: this.data.matchedIdioms,
+      selectedCells: this.data.selectedCells,
+    };
+
+    const hint = getHintAction(state, this.data.levelBoard, currentClue, this.data.hintUsedForCurrentIdiom);
+    const newHints = this.data.hintsRemaining - 1;
+
+    if (hint.type === 'reduceInk') {
+      this.setData({ hintsRemaining: newHints, clueInkCoverage: hint.payload as number, hintUsedForCurrentIdiom: true });
+    } else if (hint.type === 'highlightFirst') {
+      const pos = hint.payload as Position;
+      this.setData({ hintsRemaining: newHints, highlightedCell: pos, hintUsedForCurrentIdiom: true });
+      if (this._highlightTimerId) clearTimeout(this._highlightTimerId);
+      this._highlightTimerId = setTimeout(() => {
+        this.setData({ highlightedCell: null });
+        this._highlightTimerId = null;
+      }, 2000) as unknown as number;
+    }
+  },
+
+  onLevelRetry() {
+    this.setData({ showLevelResult: false });
+    this._initLevelMode(this.data.levelStage, this.data.levelId);
+  },
+
+  onLevelNextLevel() {
+    const nextLevelId = this.data.levelId + 1;
+    const template = getTemplate(this.data.levelStage, nextLevelId);
+    if (template) {
+      this.setData({ showLevelResult: false, levelId: nextLevelId });
+      this._initLevelMode(this.data.levelStage, nextLevelId);
+    } else {
+      wx.showToast({ title: '恭喜通关本学段！', icon: 'none' });
+      setTimeout(() => { this.onBack(); }, 1500);
+    }
+  },
+
   onBack() {
-    // @ts-ignore — wx.navigateBack is available at runtime in WeChat Mini Program
     wx.navigateBack({ fail: () => { wx.reLaunch({ url: '/pages/index/index' }); } });
   },
 
-  /** Back button tapped — show confirmation if game is in progress */
   onBackTap() {
-    if (this.data.gameStatus === 'playing') {
-      // @ts-ignore
+    if (this.data.levelGameStatus === 'playing') {
       wx.showModal({
-        title: '确认退出',
-        content: '当前游戏进度将会保存，确定要退出吗？',
-        confirmText: '退出',
-        cancelText: '继续',
+        title: '确认退出', content: '当前游戏进度将会保存，确定要退出吗？',
+        confirmText: '退出', cancelText: '继续',
         success: (res: { confirm: boolean }) => {
-          if (res.confirm) {
-            this._saveIfPlaying();
-            this.onBack();
-          }
+          if (res.confirm) { this._saveLevelIfPlaying(); this.onBack(); }
         },
       });
     } else {
@@ -293,25 +372,23 @@ Page({
     }
   },
 
-  /** Save game state when page hides */
-  onHide() {
-    this._saveIfPlaying();
-    this._clearTimer();
+  _saveLevelIfPlaying() {
+    if (this.data.levelGameStatus !== 'playing') return;
+    const state: LevelGameState = {
+      stage: this.data.levelStage, levelId: this.data.levelId, board: this.data.levelBoard,
+      elapsedTime: this.data.levelElapsedTime, remainingTime: this.data.remainingTime,
+      wrongAttempts: this.data.wrongAttempts, hintsRemaining: this.data.hintsRemaining,
+      currentClueIndex: this.data.currentClueIndex, matchedIdioms: this.data.matchedIdioms,
+      selectedCells: this.data.selectedCells,
+    };
+    saveLevelGameState(state);
   },
 
-  /** Save game state when page unloads */
+  onHide() { this._saveLevelIfPlaying(); this._clearLevelTimer(); },
+
   onUnload() {
-    this._saveIfPlaying();
-    this._clearTimer();
-  },
-
-  /** Persist current game state if still playing */
-  _saveIfPlaying() {
-    if (this.data.gameStatus !== 'playing') return;
-    saveEndlessState({
-      board: this.data.board,
-      score: this.data.score,
-      elapsedTime: this.data.elapsedTime,
-    });
+    this._saveLevelIfPlaying();
+    this._clearLevelTimer();
+    if (this._highlightTimerId) { clearTimeout(this._highlightTimerId); this._highlightTimerId = null; }
   },
 });

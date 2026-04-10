@@ -1,0 +1,66 @@
+<navigation-bar title="成语收集册" back="{{true}}" color="black" background="#FFF"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="container">
+    <!-- Summary -->
+    <view class="summary">
+      <view class="total-count">📖 已收集 {{totalCount}} 个成语</view>
+      <view class="stage-counts">
+        <view wx:for="{{stageCounts}}" wx:key="name" class="stage-badge">
+          <text class="badge-name">{{item.name}}</text>
+          <text class="badge-count">{{item.count}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- Filter tabs -->
+    <view class="filter-bar">
+      <view
+        class="filter-tab {{activeFilter === 'all' ? 'active' : ''}}"
+        data-filter="all"
+        bindtap="onFilterTap"
+      >全部</view>
+      <view
+        class="filter-tab {{activeFilter === 'primary' ? 'active' : ''}}"
+        data-filter="primary"
+        bindtap="onFilterTap"
+      >小学</view>
+      <view
+        class="filter-tab {{activeFilter === 'middle' ? 'active' : ''}}"
+        data-filter="middle"
+        bindtap="onFilterTap"
+      >初中</view>
+      <view
+        class="filter-tab {{activeFilter === 'high' ? 'active' : ''}}"
+        data-filter="high"
+        bindtap="onFilterTap"
+      >高中</view>
+    </view>
+
+    <!-- Idiom list -->
+    <view wx:if="{{filteredList.length === 0}}" class="empty-state">
+      <text class="empty-text">还没有收集到成语哦，快去闯关吧！</text>
+    </view>
+
+    <view
+      wx:for="{{filteredList}}"
+      wx:key="word"
+      class="idiom-card"
+    >
+      <view class="idiom-header">
+        <text class="idiom-word">{{item.word}}</text>
+        <text class="idiom-pinyin">{{item.pinyin}}</text>
+      </view>
+      <view class="idiom-explanation">{{item.explanation}}</view>
+      <view wx:if="{{item.origin}}" class="idiom-origin">📜 {{item.origin}}</view>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- Milestone celebration overlay -->
+<view wx:if="{{showMilestone}}" class="milestone-overlay" bindtap="onDismissMilestone">
+  <view class="milestone-content">
+    <text class="milestone-emoji">🎉</text>
+    <text class="milestone-title">里程碑达成！</text>
+    <text class="milestone-desc">已收集 {{totalCount}} 个成语</text>
+  </view>
+</view>

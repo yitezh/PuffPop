@@ -1,42 +1,76 @@
-<view class="game-page">
-  <view class="top-bar">
-    <view class="back-btn" bind:tap="onBackTap">← 返回</view>
-  </view>
+<view class="game-page level-page">
+  <!-- Navigation bar with back, title, hint button -->
+  <navigation-bar
+    title="{{levelTitle}}"
+    back="{{true}}"
+    background="transparent"
+    color="#ffffff"
+  >
+    <view slot="right" class="hint-btn-wrapper">
+      <view
+        class="hint-btn {{hintsRemaining <= 0 ? 'hint-disabled' : ''}}"
+        bind:tap="onHintTap"
+      >
+        <text class="hint-icon">💡</text>
+        <text class="hint-count">{{hintsRemaining}}</text>
+      </view>
+    </view>
+  </navigation-bar>
 
-  <view class="panel-area">
-    <score-panel
-      score="{{score}}"
-      elapsedTime="{{elapsedTime}}"
+  <!-- Clue panel -->
+  <view class="level-clue-area">
+    <clue-panel
+      clueText="{{clueText}}"
+      clueType="{{clueType}}"
+      idiomText="{{clueIdiomText}}"
+      inkCoverage="{{clueInkCoverage}}"
+      revealed="{{clueRevealed}}"
+      currentIndex="{{currentClueIndex}}"
+      totalCount="{{clueTotalCount}}"
     />
   </view>
 
-  <view class="board-area">
+  <!-- Game board in tap mode -->
+  <view class="level-board-area">
     <game-board
-      board="{{board}}"
-      cellSize="{{cellSize}}"
-      disabled="{{isAnimating}}"
-      cellStates="{{cellStates}}"
-      comboLevel="{{comboLevel}}"
-      bind:slide="onSlide"
+      mode="tap"
+      levelBoard="{{levelBoard}}"
+      selectedCells="{{selectedCells}}"
+      disabled="{{idiomRevealVisible || levelGameStatus !== 'playing'}}"
+      bind:cellTap="onCellTap"
     />
-
-    <!-- Combo indicator -->
-    <view class="combo-toast {{comboVisible ? 'combo-show' : ''}}" wx:if="{{comboLevel >= 2}}">
-      <text class="combo-text combo-level-{{comboLevel > 5 ? 5 : comboLevel}}">{{comboLevel}}x Combo</text>
-    </view>
-
-    <!-- Score popup -->
-    <view class="score-popup {{scorePopupVisible ? 'popup-show' : ''}}">
-      <text class="popup-text">{{scorePopup}}</text>
-    </view>
   </view>
 
+  <!-- Score panel in level mode -->
+  <view class="level-panel-area">
+    <score-panel
+      mode="level"
+      lives="{{levelConfig.maxWrongAttempts - wrongAttempts}}"
+      maxLives="{{levelConfig.maxWrongAttempts}}"
+      remainingTime="{{remainingTime}}"
+      showTimer="{{levelConfig.timeLimit > 0}}"
+    />
+  </view>
+
+  <!-- Idiom reveal popup -->
+  <idiom-reveal
+    visible="{{idiomRevealVisible}}"
+    idiom="{{revealIdiom}}"
+    pinyin="{{revealPinyin}}"
+    explanation="{{revealExplanation}}"
+    origin="{{revealOrigin}}"
+    bind:continue="onIdiomRevealContinue"
+  />
+
+  <!-- Result dialog -->
   <result-dialog
-    visible="{{showResult}}"
-    score="{{score}}"
-    elapsedTime="{{elapsedTime}}"
-    isNewRecord="{{isNewRecord}}"
-    bind:retry="onRetry"
+    visible="{{showLevelResult}}"
+    mode="level"
+    levelPassed="{{levelGameStatus === 'passed'}}"
+    failReason="{{levelFailReason}}"
+    collectedIdioms="{{levelCollectedIdioms}}"
+    bind:retry="onLevelRetry"
     bind:back="onBack"
+    bind:nextLevel="onLevelNextLevel"
   />
 </view>

@@ -1,24 +1,62 @@
 <view class="overlay" wx:if="{{visible}}" catchtouchmove="return">
   <view class="dialog">
-    <text class="title">游戏结束</text>
 
-    <view class="record-badge" wx:if="{{isNewRecord}}">
-      <text class="record-text">🏆 新纪录!</text>
-    </view>
+    <!-- Endless mode (original) -->
+    <block wx:if="{{mode === 'endless'}}">
+      <text class="title">游戏结束</text>
 
-    <view class="score-row">
-      <text class="score-label">得分</text>
-      <text class="score-value">{{score}}</text>
-    </view>
+      <view class="record-badge" wx:if="{{isNewRecord}}">
+        <text class="record-text">🏆 新纪录!</text>
+      </view>
 
-    <view class="time-row">
-      <text class="time-label">存活时间</text>
-      <text class="time-value">{{formattedTime}}</text>
-    </view>
+      <view class="score-row">
+        <text class="score-label">得分</text>
+        <text class="score-value">{{score}}</text>
+      </view>
 
-    <view class="buttons">
-      <button class="btn btn-primary" bindtap="onRetry">再来一局</button>
-      <button class="btn btn-secondary" bindtap="onBack">返回首页</button>
-    </view>
+      <view class="time-row">
+        <text class="time-label">存活时间</text>
+        <text class="time-value">{{formattedTime}}</text>
+      </view>
+
+      <view class="buttons">
+        <button class="btn btn-primary" bindtap="onRetry">再来一局</button>
+        <button class="btn btn-secondary" bindtap="onBack">返回首页</button>
+      </view>
+    </block>
+
+    <!-- Level mode — passed -->
+    <block wx:elif="{{mode === 'level' && levelPassed}}">
+      <text class="title level-passed-title">🎉 通关</text>
+
+      <view class="collected-section" wx:if="{{collectedIdioms.length > 0}}">
+        <text class="collected-label">新收集的成语</text>
+        <view class="collected-list">
+          <view class="collected-item" wx:for="{{collectedIdioms}}" wx:key="*this">
+            <text class="collected-idiom">{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="buttons">
+        <button class="btn btn-primary" bindtap="onNextLevel">下一关</button>
+        <button class="btn btn-secondary" bindtap="onBack">返回关卡</button>
+      </view>
+    </block>
+
+    <!-- Level mode — failed -->
+    <block wx:elif="{{mode === 'level' && !levelPassed}}">
+      <text class="title level-failed-title">😔 失败</text>
+
+      <view class="fail-reason-section" wx:if="{{failReasonText}}">
+        <text class="fail-reason-text">{{failReasonText}}</text>
+      </view>
+
+      <view class="buttons">
+        <button class="btn btn-primary" bindtap="onRetry">再试一次</button>
+        <button class="btn btn-secondary" bindtap="onBack">返回关卡</button>
+      </view>
+    </block>
+
   </view>
 </view>

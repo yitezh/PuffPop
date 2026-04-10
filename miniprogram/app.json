@@ -1,8 +1,11 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/logs/logs",
-    "pages/game/game"
+    "pages/stage-select/stage-select",
+    "pages/level-select/level-select",
+    "pages/game/game",
+    "pages/collection/collection",
+    "pages/logs/logs"
   ],
   "window": {
     "navigationBarTextStyle": "black",

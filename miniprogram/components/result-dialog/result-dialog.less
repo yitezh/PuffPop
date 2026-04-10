@@ -40,6 +40,8 @@
   color: #333;
 }
 
+/* --- Endless mode styles (unchanged) --- */
+
 .record-badge {
   background: linear-gradient(135deg, #fbbf24, #f59e0b);
   border-radius: 12px;
@@ -85,6 +87,60 @@
   font-weight: 600;
   color: #333;
 }
+
+/* --- Level mode styles --- */
+
+.level-passed-title {
+  color: #16a34a;
+}
+
+.level-failed-title {
+  color: #dc2626;
+}
+
+.collected-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.collected-label {
+  font-size: 14px;
+  color: #999;
+}
+
+.collected-list {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.collected-item {
+  background: #fef3c7;
+  border-radius: 8px;
+  padding: 4px 12px;
+}
+
+.collected-idiom {
+  font-size: 15px;
+  color: #92400e;
+  font-weight: 500;
+}
+
+.fail-reason-section {
+  padding: 8px 0;
+}
+
+.fail-reason-text {
+  font-size: 16px;
+  color: #999;
+}
+
+/* --- Shared button styles --- */
 
 .buttons {
   width: 100%;

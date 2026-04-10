@@ -4,6 +4,12 @@ Component({
       type: Boolean,
       value: false,
     },
+    /** 'endless' | 'level' */
+    mode: {
+      type: String,
+      value: 'endless',
+    },
+    // --- endless mode properties ---
     score: {
       type: Number,
       value: 0,
@@ -16,6 +22,20 @@ Component({
       type: Boolean,
       value: false,
     },
+    // --- level mode properties ---
+    levelPassed: {
+      type: Boolean,
+      value: false,
+    },
+    /** 'timeout' | 'noLives' | '' */
+    failReason: {
+      type: String,
+      value: '',
+    },
+    collectedIdioms: {
+      type: Array,
+      value: [] as string[],
+    },
   },
 
   observers: {
@@ -25,10 +45,20 @@ Component({
       const ss = String(seconds % 60).padStart(2, '0');
       this.setData({ formattedTime: `${mm}:${ss}` });
     },
+    failReason(val: string) {
+      let text = '';
+      if (val === 'timeout') {
+        text = '时间耗尽';
+      } else if (val === 'noLives') {
+        text = '生命耗尽';
+      }
+      this.setData({ failReasonText: text });
+    },
   },
 
   data: {
     formattedTime: '00:00',
+    failReasonText: '',
   },
 
   methods: {
@@ -37,6 +67,9 @@ Component({
     },
     onBack() {
       this.triggerEvent('back');
+    },
+    onNextLevel() {
+      this.triggerEvent('nextLevel');
     },
   },
 });
