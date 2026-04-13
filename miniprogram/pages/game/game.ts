@@ -286,16 +286,6 @@ Page({
     const updated = updateUnlockProgress(stageProgress, this.data.levelId);
     progress.stageProgress[this.data.levelStage] = updated;
 
-    const stageTemplates = getStageTemplates(this.data.levelStage);
-    const lastLevel = stageTemplates.templates[stageTemplates.templates.length - 1];
-    if (lastLevel && this.data.levelId === lastLevel.levelId) {
-      if (this.data.levelStage === 'primary' && !progress.unlockedStages.includes('middle')) {
-        progress.unlockedStages.push('middle');
-      } else if (this.data.levelStage === 'middle' && !progress.unlockedStages.includes('high')) {
-        progress.unlockedStages.push('high');
-      }
-    }
-
     saveLevelModeProgress(progress);
     clearLevelGameState(this.data.levelStage, this.data.levelId);
     this.setData({ levelGameStatus: 'passed', showLevelResult: true });

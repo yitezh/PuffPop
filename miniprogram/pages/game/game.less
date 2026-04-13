@@ -1,6 +1,10 @@
+/* ============================================================
+   Game page — ancient scroll theme with warm tones
+   ============================================================ */
+
 page {
   height: 100vh;
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background: linear-gradient(180deg, #3b2a1a 0%, #2c1810 40%, #1e120a 100%);
 }
 
 .game-page {
@@ -15,13 +19,15 @@ page {
   padding: 0 0 24px 0;
 }
 
+/* Clue area */
 .level-clue-area {
   width: 100%;
   padding: 0 16px;
   box-sizing: border-box;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
+/* Board area */
 .level-board-area {
   flex: 1;
   display: flex;
@@ -33,13 +39,15 @@ page {
   box-sizing: border-box;
 }
 
+/* Score panel area */
 .level-panel-area {
   width: 100%;
   padding: 0 16px;
   box-sizing: border-box;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
+/* Hint button */
 .hint-btn-wrapper {
   display: flex;
   align-items: center;
@@ -50,19 +58,21 @@ page {
 .hint-btn {
   display: flex;
   align-items: center;
-  gap: 4rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 24rpx;
-  background: rgba(255, 255, 255, 0.15);
-  transition: opacity 0.2s;
+  gap: 6rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 28rpx;
+  background: rgba(245, 234, 214, 0.15);
+  border: 1rpx solid rgba(245, 234, 214, 0.12);
+  transition: opacity 0.2s ease, transform 0.15s ease;
 }
 
 .hint-btn:active {
   opacity: 0.7;
+  transform: scale(0.95);
 }
 
 .hint-disabled {
-  opacity: 0.35;
+  opacity: 0.3;
   pointer-events: none;
 }
 
@@ -72,6 +82,6 @@ page {
 
 .hint-count {
   font-size: 24rpx;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(245, 234, 214, 0.9);
   font-weight: 600;
 }

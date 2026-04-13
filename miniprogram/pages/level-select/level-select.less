@@ -1,8 +1,12 @@
+/* ============================================================
+   Level select page — ancient scroll theme
+   ============================================================ */
+
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  background: linear-gradient(180deg, #f5ead6 0%, #ede0c8 100%);
 }
 
 .scrollarea {
@@ -14,37 +18,38 @@ page {
   padding: 32rpx;
 }
 
-/* 收集进度条 */
+/* Collection progress bar */
 .progress-section {
-  background: #fff;
-  border-radius: 16rpx;
-  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, rgba(255, 253, 245, 0.95) 0%, rgba(245, 234, 214, 0.9) 100%);
+  border-radius: 20rpx;
+  padding: 28rpx 32rpx;
   margin-bottom: 40rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4rpx 16rpx rgba(44, 24, 16, 0.06);
+  border: 2rpx solid rgba(196, 148, 61, 0.15);
 }
 
 .progress-text {
   font-size: 26rpx;
-  color: #666;
-  margin-bottom: 12rpx;
+  color: #6b5744;
+  margin-bottom: 16rpx;
   display: block;
 }
 
 .progress-bar {
   height: 16rpx;
-  background: #e8e8e8;
+  background: rgba(44, 24, 16, 0.08);
   border-radius: 8rpx;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4caf50, #8bc34a);
+  background: linear-gradient(90deg, #c4943d, #d4a853);
   border-radius: 8rpx;
   transition: width 0.3s ease;
 }
 
-/* 关卡网格 */
+/* Level grid */
 .level-grid {
   display: flex;
   flex-wrap: wrap;
@@ -57,7 +62,12 @@ page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8rpx;
+  gap: 10rpx;
+  transition: transform 0.15s ease;
+}
+
+.level-item:active {
+  transform: scale(0.93);
 }
 
 .level-icon {
@@ -67,29 +77,35 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36rpx;
+  font-size: 34rpx;
   font-weight: bold;
+  transition: box-shadow 0.2s ease;
 }
 
+/* Passed level: cinnabar red */
 .level-item.passed .level-icon {
-  background: #4caf50;
+  background: linear-gradient(135deg, #8b2500, #a63d20);
   color: #fff;
+  box-shadow: 0 4rpx 12rpx rgba(139, 37, 0, 0.25);
 }
 
+/* Unlocked level: paper white with gold border */
 .level-item.unlocked .level-icon {
-  background: #fff;
-  color: #333;
-  border: 4rpx solid #4caf50;
+  background: #fffdf5;
+  color: #2c1810;
+  border: 3rpx solid #c4943d;
+  box-shadow: 0 4rpx 12rpx rgba(196, 148, 61, 0.2);
 }
 
+/* Locked level: muted */
 .level-item.locked .level-icon {
-  background: #e0e0e0;
-  color: #999;
+  background: rgba(200, 190, 175, 0.5);
+  color: #9a8a74;
 }
 
 .level-label {
   font-size: 20rpx;
-  color: #999;
+  color: #9a8a74;
   text-align: center;
   max-width: 120rpx;
   overflow: hidden;

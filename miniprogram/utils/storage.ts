@@ -207,7 +207,7 @@ const IDIOM_COLLECTION_KEY = 'IDIOM_COLLECTION';
 const VALID_STAGES: SchoolStage[] = ['primary', 'middle', 'high'];
 
 const DEFAULT_LEVEL_MODE_PROGRESS: LevelModeProgress = {
-  unlockedStages: ['primary'],
+  unlockedStages: ['primary', 'middle', 'high'],
   stageProgress: {
     primary: { highestUnlocked: 1, passedLevels: [] },
     middle: { highestUnlocked: 1, passedLevels: [] },

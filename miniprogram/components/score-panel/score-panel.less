@@ -1,23 +1,29 @@
+/* ============================================================
+   Score panel — warm parchment tones on dark background
+   ============================================================ */
+
 .score-panel {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  color: #fff;
+  padding: 14px 18px;
+  background: rgba(245, 234, 214, 0.1);
+  border: 1px solid rgba(245, 234, 214, 0.08);
+  border-radius: 14px;
+  color: #f5ead6;
 }
 
 .panel-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .label {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  color: rgba(245, 234, 214, 0.5);
+  letter-spacing: 1px;
 }
 
 .value {
@@ -26,11 +32,12 @@
 }
 
 .score-value {
-  color: #fbbf24;
+  color: #d4a853;
 }
 
 .time-value {
   font-variant-numeric: tabular-nums;
+  color: #f5ead6;
 }
 
 /* Level mode: hearts */
@@ -51,7 +58,7 @@
 }
 
 .heart-empty {
-  opacity: 0.4;
+  opacity: 0.35;
 }
 
 .heart-removing {
@@ -73,7 +80,7 @@
   }
 }
 
-/* Level mode: countdown */
+/* Level mode: countdown — cinnabar red for urgency */
 .countdown-value {
-  color: #f87171;
+  color: #e85d3a;
 }

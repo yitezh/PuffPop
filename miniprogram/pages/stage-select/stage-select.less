@@ -1,8 +1,12 @@
+/* ============================================================
+   Stage select page — ancient scroll theme
+   ============================================================ */
+
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f5f5;
+  background: linear-gradient(180deg, #f5ead6 0%, #ede0c8 100%);
 }
 
 .scrollarea {
@@ -17,36 +21,51 @@ page {
   padding: 40rpx 32rpx;
 }
 
+/* Page header */
 .page-title {
   font-size: 52rpx;
   font-weight: bold;
-  color: #333;
+  color: #2c1810;
   margin-bottom: 12rpx;
+  letter-spacing: 6rpx;
 }
 
 .page-subtitle {
   font-size: 28rpx;
-  color: #999;
-  margin-bottom: 60rpx;
+  color: #9a8a74;
+  margin-bottom: 56rpx;
+  letter-spacing: 2rpx;
 }
 
+/* Stage cards */
 .stage-card {
   width: 100%;
   border-radius: 24rpx;
   padding: 36rpx 32rpx;
-  margin-bottom: 32rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  margin-bottom: 28rpx;
+  box-sizing: border-box;
+  border: 2rpx solid rgba(44, 24, 16, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stage-card:active {
+  transform: scale(0.98);
 }
 
 .stage-card.unlocked {
-  background: #fff;
+  background: linear-gradient(135deg, rgba(255, 253, 245, 0.95) 0%, rgba(245, 234, 214, 0.9) 100%);
+  box-shadow: 0 6rpx 24rpx rgba(44, 24, 16, 0.08),
+              0 1rpx 4rpx rgba(44, 24, 16, 0.04);
+  border-color: rgba(196, 148, 61, 0.2);
 }
 
 .stage-card.locked {
-  background: #e8e8e8;
-  opacity: 0.7;
+  background: rgba(220, 210, 195, 0.6);
+  opacity: 0.75;
+  border-color: rgba(44, 24, 16, 0.06);
 }
 
+/* Card header */
 .card-header {
   display: flex;
   align-items: center;
@@ -57,21 +76,23 @@ page {
 .stage-name {
   font-size: 40rpx;
   font-weight: bold;
-  color: #333;
+  color: #2c1810;
+  letter-spacing: 4rpx;
 }
 
 .locked .stage-name {
-  color: #999;
+  color: #9a8a74;
 }
 
 .lock-icon {
   font-size: 36rpx;
 }
 
+/* Card body */
 .card-body {
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 14rpx;
 }
 
 .progress-row {
@@ -82,14 +103,15 @@ page {
 
 .progress-label {
   font-size: 26rpx;
-  color: #666;
+  color: #6b5744;
 }
 
 .progress-value {
   font-size: 26rpx;
-  color: #333;
+  color: #4a3728;
+  font-weight: 500;
 }
 
 .locked .progress-value {
-  color: #999;
+  color: #9a8a74;
 }

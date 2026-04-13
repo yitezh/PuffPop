@@ -21,71 +21,71 @@ export interface StageTemplates {
   templates: LevelTemplate[];     // 该学段的所有关卡模板
 }
 
-/** 小学篇 8 关模板（gridSize 4→6, idiomCount 1→3, inkCoverage 0.30→0.50） */
+/** 小学篇 8 关模板（gridSize 4→6, idiomCount 1→3, inkCoverage 0.70→0.85） */
 const PRIMARY_TEMPLATES: LevelTemplate[] = [
   { levelId: 1, gridSize: 4, idiomCount: 1, timeLimit: 0, maxWrongAttempts: 5, hintCount: 2,
-    fillerStrategy: { primary: 'random' }, inkCoverage: 0.30, title: '初识成语' },
+    fillerStrategy: { primary: 'random' }, inkCoverage: 0.70, title: '初识成语' },
   { levelId: 2, gridSize: 4, idiomCount: 1, timeLimit: 0, maxWrongAttempts: 5, hintCount: 2,
-    fillerStrategy: { primary: 'random' }, inkCoverage: 0.35 },
+    fillerStrategy: { primary: 'random' }, inkCoverage: 0.72 },
   { levelId: 3, gridSize: 5, idiomCount: 1, timeLimit: 0, maxWrongAttempts: 5, hintCount: 2,
-    fillerStrategy: { primary: 'random' }, inkCoverage: 0.38 },
+    fillerStrategy: { primary: 'random' }, inkCoverage: 0.74 },
   { levelId: 4, gridSize: 5, idiomCount: 2, timeLimit: 0, maxWrongAttempts: 5, hintCount: 2,
-    fillerStrategy: { primary: 'random' }, inkCoverage: 0.40 },
+    fillerStrategy: { primary: 'random' }, inkCoverage: 0.76 },
   { levelId: 5, gridSize: 5, idiomCount: 2, timeLimit: 120, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.43 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.78 },
   { levelId: 6, gridSize: 6, idiomCount: 2, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.45 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.80 },
   { levelId: 7, gridSize: 6, idiomCount: 3, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.48 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.83 },
   { levelId: 8, gridSize: 6, idiomCount: 3, timeLimit: 60, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.50, isMilestone: true },
+    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.85, isMilestone: true },
 ];
 
-/** 初中篇 8 关模板（gridSize 5→7, idiomCount 2→4, inkCoverage 0.60→0.80） */
+/** 初中篇 8 关模板（gridSize 5→7, idiomCount 2→4, inkCoverage 0.82→0.92） */
 const MIDDLE_TEMPLATES: LevelTemplate[] = [
   { levelId: 1, gridSize: 5, idiomCount: 2, timeLimit: 120, maxWrongAttempts: 4, hintCount: 2,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.60 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.82 },
   { levelId: 2, gridSize: 5, idiomCount: 2, timeLimit: 120, maxWrongAttempts: 4, hintCount: 2,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.63 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.84 },
   { levelId: 3, gridSize: 6, idiomCount: 2, timeLimit: 100, maxWrongAttempts: 4, hintCount: 1,
-    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.66 },
+    fillerStrategy: { primary: 'similar' }, inkCoverage: 0.85 },
   { levelId: 4, gridSize: 6, idiomCount: 3, timeLimit: 100, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.70 },
+    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.87 },
   { levelId: 5, gridSize: 6, idiomCount: 3, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.73 },
+    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.88 },
   { levelId: 6, gridSize: 7, idiomCount: 3, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic', secondary: { strategy: 'radical', weight: 0.3 } }, inkCoverage: 0.75 },
+    fillerStrategy: { primary: 'phonetic', secondary: { strategy: 'radical', weight: 0.3 } }, inkCoverage: 0.89 },
   { levelId: 7, gridSize: 7, idiomCount: 4, timeLimit: 80, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic', secondary: { strategy: 'radical', weight: 0.3 } }, inkCoverage: 0.78 },
+    fillerStrategy: { primary: 'phonetic', secondary: { strategy: 'radical', weight: 0.3 } }, inkCoverage: 0.91 },
   { levelId: 8, gridSize: 7, idiomCount: 4, timeLimit: 70, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical' }, inkCoverage: 0.80, isMilestone: true },
+    fillerStrategy: { primary: 'radical' }, inkCoverage: 0.92, isMilestone: true },
 ];
 
-/** 高中篇 8 关模板（gridSize 6→8, idiomCount 2→5, inkCoverage 0.80→0.95） */
+/** 高中篇 8 关模板（gridSize 6→8, idiomCount 2→5, inkCoverage 0.85→1.00） */
 const HIGH_TEMPLATES: LevelTemplate[] = [
   { levelId: 1, gridSize: 6, idiomCount: 2, timeLimit: 100, maxWrongAttempts: 3, hintCount: 2,
-    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.80 },
+    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.85 },
   { levelId: 2, gridSize: 6, idiomCount: 3, timeLimit: 100, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.82 },
+    fillerStrategy: { primary: 'phonetic' }, inkCoverage: 0.87 },
   { levelId: 3, gridSize: 7, idiomCount: 3, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical' }, inkCoverage: 0.85 },
+    fillerStrategy: { primary: 'radical' }, inkCoverage: 0.89 },
   { levelId: 4, gridSize: 7, idiomCount: 3, timeLimit: 90, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical', secondary: { strategy: 'similar', weight: 0.3 } }, inkCoverage: 0.87 },
+    fillerStrategy: { primary: 'radical', secondary: { strategy: 'similar', weight: 0.3 } }, inkCoverage: 0.91 },
   { levelId: 5, gridSize: 7, idiomCount: 4, timeLimit: 80, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical', secondary: { strategy: 'similar', weight: 0.4 } }, inkCoverage: 0.89 },
+    fillerStrategy: { primary: 'radical', secondary: { strategy: 'similar', weight: 0.4 } }, inkCoverage: 0.93 },
   { levelId: 6, gridSize: 8, idiomCount: 4, timeLimit: 80, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.3 } }, inkCoverage: 0.91 },
+    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.3 } }, inkCoverage: 0.95 },
   { levelId: 7, gridSize: 8, idiomCount: 5, timeLimit: 70, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.4 } }, inkCoverage: 0.93 },
+    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.4 } }, inkCoverage: 0.98 },
   { levelId: 8, gridSize: 8, idiomCount: 5, timeLimit: 60, maxWrongAttempts: 3, hintCount: 1,
-    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.5 } }, inkCoverage: 0.95, isMilestone: true },
+    fillerStrategy: { primary: 'radical', secondary: { strategy: 'phonetic', weight: 0.5 } }, inkCoverage: 1.00, isMilestone: true },
 ];
 
 /** 所有学段模板 */
 const ALL_STAGE_TEMPLATES: Record<SchoolStage, StageTemplates> = {
   primary: { stage: 'primary', clueType: 'definition', templates: PRIMARY_TEMPLATES },
   middle:  { stage: 'middle',  clueType: 'definition', templates: MIDDLE_TEMPLATES },
-  high:    { stage: 'high',    clueType: 'origin',     templates: HIGH_TEMPLATES },
+  high:    { stage: 'high',    clueType: 'definition', templates: HIGH_TEMPLATES },
 };
 
 /**

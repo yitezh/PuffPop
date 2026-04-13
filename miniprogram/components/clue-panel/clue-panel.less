@@ -1,83 +1,62 @@
+/* ============================================================
+   Clue panel — ancient scroll / parchment style
+   Warm tones on dark game background
+   ============================================================ */
+
 .clue-panel {
   display: flex;
   flex-direction: column;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  gap: 8px;
+  padding: 14px 14px 12px;
+  background: rgba(245, 234, 214, 0.1);
+  border: 1px solid rgba(245, 234, 214, 0.08);
+  border-radius: 14px;
+  gap: 10px;
 }
 
+/* Progress indicator */
 .progress-indicator {
   text-align: center;
 }
 
 .progress-text {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(245, 234, 214, 0.5);
+  letter-spacing: 1px;
 }
 
-.content-row {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  min-height: 80px;
-}
-
-.clue-text-area {
-  flex: 1;
-  max-height: 120px;
-  padding: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border-radius: 8px;
-}
-
-.clue-label {
-  display: block;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  margin-bottom: 4px;
-}
-
-.clue-text {
-  display: block;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
-  line-height: 1.6;
-}
-
-.idiom-area {
+/* Idiom row: 4 chars in a horizontal line with scroll feel */
+.idiom-row {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 140px;
-  min-height: 80px;
-  background: rgba(245, 235, 220, 0.15);
-  border-radius: 8px;
+  align-self: center;
+  padding: 8px 16px;
+  background: rgba(245, 234, 214, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(245, 234, 214, 0.06);
   overflow: hidden;
 }
 
 .idiom-chars {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
+  justify-content: center;
+  gap: 6px;
   z-index: 1;
 }
 
 .idiom-char {
   font-size: 24px;
   font-weight: bold;
-  color: #f5ebd8;
-  width: 30px;
-  height: 30px;
+  color: #f5ead6;
   text-align: center;
-  line-height: 30px;
+  line-height: 1;
+  letter-spacing: 2px;
 }
 
-/* Ink overlay using CSS blobs instead of Canvas */
+/* Ink overlay — dark blobs covering the idiom */
 .ink-overlay {
   position: absolute;
   top: 0;
@@ -91,22 +70,38 @@
 .ink-blob {
   position: absolute;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(15, 12, 8, 0.95) 0%, rgba(25, 20, 15, 0.7) 60%, transparent 100%);
-  filter: blur(2px);
+  background: rgba(20, 14, 8, 0.95);
 }
 
-/* Dissipation animation */
 .blob-fade {
   animation: blobDissipate 0.4s ease-out forwards;
 }
 
 @keyframes blobDissipate {
-  0% {
-    opacity: inherit;
-    transform: inherit;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
-  }
+  0% { opacity: inherit; }
+  100% { opacity: 0; transform: scale(0.3); }
+}
+
+/* Clue text area */
+.clue-text-area {
+  max-height: 100px;
+  padding: 10px 12px;
+  background: rgba(245, 234, 214, 0.06);
+  border-radius: 10px;
+  border: 1px solid rgba(245, 234, 214, 0.04);
+}
+
+.clue-label {
+  display: block;
+  font-size: 11px;
+  color: rgba(245, 234, 214, 0.4);
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+}
+
+.clue-text {
+  display: block;
+  font-size: 14px;
+  color: rgba(245, 234, 214, 0.88);
+  line-height: 1.7;
 }

@@ -16,12 +16,6 @@ const STAGE_TOTAL_IDIOMS: Record<SchoolStage, number> = {
 
 const STAGES: SchoolStage[] = ['primary', 'middle', 'high']
 
-const UNLOCK_MESSAGES: Record<SchoolStage, string> = {
-  primary: '',
-  middle: '通关小学篇最后一关即可解锁',
-  high: '通关初中篇最后一关即可解锁',
-}
-
 Component({
   data: {
     stages: [] as StageInfo[],
@@ -39,9 +33,7 @@ Component({
       const stages: StageInfo[] = STAGES.map(stage => {
         const stageTemplates = getStageTemplates(stage)
         const sp = progress.stageProgress[stage]
-        const unlocked = progress.unlockedStages.includes(stage)
 
-        // Count collected idioms for this stage
         let collectedIdioms = 0
         for (const key in collection.idioms) {
           if (collection.idioms[key].stage === stage) {
@@ -52,7 +44,7 @@ Component({
         return {
           stage,
           name: STAGE_NAMES[stage],
-          unlocked,
+          unlocked: true,
           totalLevels: stageTemplates.templates.length,
           passedLevels: sp.passedLevels.length,
           collectedIdioms,
@@ -68,17 +60,9 @@ Component({
       const info = this.data.stages[index] as StageInfo
       if (!info) return
 
-      if (info.unlocked) {
-        wx.navigateTo({
-          url: `/pages/level-select/level-select?stage=${info.stage}`,
-        })
-      } else {
-        wx.showToast({
-          title: UNLOCK_MESSAGES[info.stage],
-          icon: 'none',
-          duration: 2000,
-        })
-      }
+      wx.navigateTo({
+        url: `/pages/level-select/level-select?stage=${info.stage}`,
+      })
     },
   },
 })

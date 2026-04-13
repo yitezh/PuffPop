@@ -58,19 +58,19 @@ Component({
   methods: {
     _generateBlobs(): InkBlobData[] {
       const coverage = this.data.inkCoverage;
-      const count = Math.floor(4 + coverage * 6); // 4~10 blobs
+      const count = Math.floor(5 + coverage * 8); // 5~13 blobs
       const blobs: InkBlobData[] = [];
 
       for (let i = 0; i < count; i++) {
-        const baseSize = 20 + coverage * 30; // 20~50 px base
+        const baseSize = 18 + coverage * 20; // 18~38 px base
         blobs.push({
-          x: Math.random() * 75,        // 0~75%
-          y: Math.random() * 70,         // 0~70%
-          w: baseSize * (0.6 + Math.random() * 0.8),
-          h: baseSize * (0.5 + Math.random() * 0.7),
+          x: Math.random() * 65,
+          y: Math.random() * 50,
+          w: baseSize * (0.7 + Math.random() * 0.6),
+          h: baseSize * (0.6 + Math.random() * 0.6),
           r: Math.random() * 360,
-          o: 0.8 + Math.random() * 0.2,
-          delay: i * 80,                 // stagger for dissipation
+          o: 0.88 + Math.random() * 0.12,
+          delay: i * 80,
         });
       }
       return blobs;

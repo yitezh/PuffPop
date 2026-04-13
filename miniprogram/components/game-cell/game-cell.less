@@ -1,9 +1,14 @@
+/* ============================================================
+   Game cell — ancient calligraphy style
+   Warm parchment tones on dark background
+   ============================================================ */
+
 .game-cell {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(245, 234, 214, 0.12);
   box-sizing: border-box;
   transition: transform 0.3s ease, opacity 0.3s ease;
   transform: scale(1);
@@ -18,17 +23,17 @@
 
 /* Special block shared styles */
 .special-block {
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(245, 234, 214, 0.2);
 }
 
 /* Lock block */
 .block-lock {
-  background: rgba(150, 150, 150, 0.35);
+  background: rgba(107, 87, 68, 0.35);
 }
 
 /* Ice block */
 .block-ice {
-  background: rgba(173, 216, 230, 0.4);
+  background: rgba(173, 216, 230, 0.35);
 }
 
 .ice-layer {
@@ -46,17 +51,17 @@
 
 /* Bomb block */
 .block-bomb {
-  background: rgba(255, 80, 80, 0.3);
+  background: rgba(139, 37, 0, 0.25);
 }
 
 .countdown {
   position: absolute;
   bottom: 1px;
   right: 3px;
-  color: #ff3333;
+  color: #e85d3a;
   font-weight: bold;
   line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
 /* Elimination animation: shrink and fade out */
@@ -157,8 +162,7 @@
   }
 }
 
-
-/* Combo elimination effects — more intense at higher combos */
+/* Combo elimination effects */
 .combo-elim-2.eliminating {
   animation: eliminate-combo2 0.4s ease forwards;
 }
@@ -202,47 +206,52 @@
   100% { transform: scale(0) rotate(30deg); opacity: 0; filter: brightness(1) saturate(1); }
 }
 
+
 /* ============================================================
    Level mode styles (成语大侦探 — 关卡模式)
+   Parchment cells with calligraphy character feel
    ============================================================ */
 
 .level-cell {
-  background: rgba(255, 255, 255, 0.12);
-  border: 2px solid transparent;
-  transition: transform 0.3s ease, opacity 0.3s ease, border-color 0.2s ease, background 0.2s ease;
+  background: rgba(245, 234, 214, 0.1);
+  border: 2px solid rgba(245, 234, 214, 0.08);
+  transition: transform 0.3s ease, opacity 0.3s ease,
+              border-color 0.2s ease, background 0.2s ease;
 }
 
 .level-char {
-  color: #fff;
+  color: #f5ead6;
   font-weight: bold;
   line-height: 1;
   user-select: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* Selected state: highlighted border + order overlay */
+/* Selected state: gold highlight with warm glow */
 .level-selected {
-  border-color: #ffd700;
-  background: rgba(255, 215, 0, 0.25);
+  border-color: #c4943d;
+  background: rgba(196, 148, 61, 0.2);
+  box-shadow: 0 0 12px rgba(196, 148, 61, 0.25);
 }
 
 .selection-order {
   position: absolute;
   top: 2px;
   right: 2px;
-  color: #ffd700;
+  color: #d4a853;
   font-weight: bold;
   line-height: 1;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
 
-/* Eliminated / empty state: faded background, no character */
+/* Eliminated / empty state */
 .level-empty {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(245, 234, 214, 0.03);
   border-color: transparent;
-  opacity: 0.4;
+  opacity: 0.3;
 }
 
-/* Elimination animation: scale down + fade out → empty */
+/* Elimination animation: ink dissolve effect */
 .level-eliminating {
   animation: level-eliminate 0.4s ease forwards;
 }

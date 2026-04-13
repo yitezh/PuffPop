@@ -4,27 +4,24 @@
     <text class="progress-text">第 {{currentIndex + 1}} / {{totalCount}} 个成语</text>
   </view>
 
-  <view class="content-row">
-    <!-- Left: clue text area (scrollable) -->
-    <scroll-view class="clue-text-area" scroll-y="true">
-      <text class="clue-label">{{clueType === 'definition' ? '释义' : '典故'}}</text>
-      <text class="clue-text">{{clueText}}</text>
-    </scroll-view>
-
-    <!-- Right: idiom text with ink overlay -->
-    <view class="idiom-area">
-      <view class="idiom-chars">
-        <text wx:for="{{idiomChars}}" wx:key="index" class="idiom-char">{{item}}</text>
-      </view>
-      <!-- CSS ink blobs overlay (no Canvas needed) -->
-      <view wx:if="{{!revealed}}" class="ink-overlay">
-        <view
-          wx:for="{{inkBlobs}}"
-          wx:key="index"
-          class="ink-blob {{dissipating ? 'blob-fade' : ''}}"
-          style="left:{{item.x}}%;top:{{item.y}}%;width:{{item.w}}px;height:{{item.h}}px;transform:rotate({{item.r}}deg);opacity:{{item.o}};animation-delay:{{item.delay}}ms;"
-        ></view>
-      </view>
+  <!-- Idiom text row with ink overlay -->
+  <view class="idiom-row">
+    <view class="idiom-chars">
+      <text wx:for="{{idiomChars}}" wx:key="index" class="idiom-char">{{item}}</text>
+    </view>
+    <view wx:if="{{!revealed}}" class="ink-overlay">
+      <view
+        wx:for="{{inkBlobs}}"
+        wx:key="index"
+        class="ink-blob {{dissipating ? 'blob-fade' : ''}}"
+        style="left:{{item.x}}%;top:{{item.y}}%;width:{{item.w}}px;height:{{item.h}}px;transform:rotate({{item.r}}deg);opacity:{{item.o}};animation-delay:{{item.delay}}ms;"
+      ></view>
     </view>
   </view>
+
+  <!-- Clue text area -->
+  <scroll-view class="clue-text-area" scroll-y="true">
+    <text class="clue-label">{{clueType === 'definition' ? '释义' : '典故'}}</text>
+    <text class="clue-text">{{clueText}}</text>
+  </scroll-view>
 </view>

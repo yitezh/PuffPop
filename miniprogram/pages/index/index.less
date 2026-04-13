@@ -1,7 +1,12 @@
+/* ============================================================
+   Index page — game entry with ancient scroll theme
+   ============================================================ */
+
 page {
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background: linear-gradient(180deg, #f5ead6 0%, #ede0c8 50%, #e2d2b4 100%);
 }
 
 .scrollarea {
@@ -18,38 +23,55 @@ page {
   padding-bottom: 80rpx;
 }
 
+/* Title area */
 .game-title {
-  font-size: 64rpx;
+  font-size: 68rpx;
   font-weight: bold;
-  color: #333;
-  margin-bottom: 20rpx;
+  color: #2c1810;
+  margin-bottom: 16rpx;
+  letter-spacing: 8rpx;
 }
 
 .game-subtitle {
   font-size: 28rpx;
-  color: #999;
+  color: #9a8a74;
   margin-bottom: 120rpx;
+  letter-spacing: 4rpx;
 }
 
+/* Buttons */
 .start-btn {
-  width: 400rpx;
-  height: 96rpx;
-  line-height: 96rpx;
-  font-size: 36rpx;
+  width: 420rpx;
+  height: 100rpx;
+  line-height: 100rpx;
+  font-size: 34rpx;
   font-weight: bold;
   color: #fff;
-  background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
-  border-radius: 48rpx;
+  background: linear-gradient(135deg, #8b2500 0%, #a63d20 100%);
+  border-radius: 50rpx;
   border: none;
-  box-shadow: 0 8rpx 24rpx rgba(253, 160, 133, 0.4);
+  box-shadow: 0 8rpx 28rpx rgba(139, 37, 0, 0.3),
+              0 2rpx 8rpx rgba(139, 37, 0, 0.15);
+  letter-spacing: 4rpx;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .start-btn::after {
   border: none;
 }
 
+.start-btn:active {
+  transform: scale(0.97);
+  box-shadow: 0 4rpx 16rpx rgba(139, 37, 0, 0.25);
+}
+
 .collection-btn {
-  margin-top: 24rpx;
-  background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
-  box-shadow: 0 8rpx 24rpx rgba(161, 140, 209, 0.4);
+  margin-top: 28rpx;
+  background: linear-gradient(135deg, #c4943d 0%, #d4a853 100%);
+  box-shadow: 0 8rpx 28rpx rgba(196, 148, 61, 0.3),
+              0 2rpx 8rpx rgba(196, 148, 61, 0.15);
+}
+
+.collection-btn:active {
+  box-shadow: 0 4rpx 16rpx rgba(196, 148, 61, 0.25);
 }
