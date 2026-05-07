@@ -237,21 +237,33 @@ export function validateSelection(
     return { valid: false, reason: 'not_idiom', message: '请选择4个字' };
   }
 
-  // 按选择顺序拼接字符
-  const word = selectedCells
-    .map(pos => board[pos.row][pos.col].char)
-    .join('');
+  // 检查选中的 4 个字是否恰好是当前目标成语的 4 个字（不要求顺序）
+  const selectedChars = selectedCells.map(pos => board[pos.row][pos.col]);
+  const targetChars = [...currentIdiomWord];
 
-  if (word === currentIdiomWord) {
-    return { valid: true, idiomWord: word };
+  // 检查每个选中格子是否属于当前目标成语
+  const allBelongToTarget = selectedChars.every(
+    cell => cell.idiomId === currentIdiomWord
+  );
+  if (allBelongToTarget) {
+    return { valid: true, idiomWord: currentIdiomWord };
   }
 
+  // 按选择顺序拼接，检查是否组成其他成语
+  const word = selectedChars.map(c => c.char).join('');
   if (idiomDict.has(word)) {
     return {
       valid: false,
       reason: 'wrong_idiom',
       message: '这个成语存在，但不是当前线索的答案哦',
     };
+  }
+
+  // 也检查排序后是否匹配（不按顺序选的情况）
+  const sortedSelected = [...selectedChars].map(c => c.char).sort().join('');
+  const sortedTarget = [...targetChars].sort().join('');
+  if (sortedSelected === sortedTarget) {
+    return { valid: true, idiomWord: currentIdiomWord };
   }
 
   return {

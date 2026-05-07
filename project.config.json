@@ -24,7 +24,25 @@
   },
   "libVersion": "2.32.3",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "folder", "value": "miniprogram/components" },
+      { "type": "folder", "value": "miniprogram/pages" },
+      { "type": "glob", "value": "miniprogram/**/*.wxml" },
+      { "type": "glob", "value": "miniprogram/**/*.less" },
+      { "type": "glob", "value": "miniprogram/**/*.json" },
+      { "type": "file", "value": "miniprogram/app.ts" },
+      { "type": "file", "value": "miniprogram/app.less" },
+      { "type": "file", "value": "miniprogram/sitemap.json" },
+      { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": ".kiro" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "node_modules" },
+      { "type": "file", "value": "jest.config.js" },
+      { "type": "file", "value": "tsconfig.test.json" },
+      { "type": "file", "value": "package.json" },
+      { "type": "file", "value": "package-lock.json" }
+    ],
     "include": []
   },
   "appid": "wx7574c79acecadfcd"

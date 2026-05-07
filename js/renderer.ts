@@ -103,6 +103,34 @@ export function measureText(str: string, size = 16, bold = false): number {
   return ctx.measureText(str).width;
 }
 
+/** Draw multi-line text with word wrap */
+export function wrapText(str: string, x: number, y: number, maxWidth: number, opts: {
+  size?: number; color?: string; bold?: boolean; lineHeight?: number;
+} = {}): number {
+  const { size = 16, color = C.ink, bold = false, lineHeight = 1.6 } = opts;
+  ctx.fillStyle = color;
+  ctx.font = `${bold ? 'bold ' : ''}${size}px sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+
+  const lh = size * lineHeight;
+  let curY = y;
+  let line = '';
+
+  for (const ch of str) {
+    const testLine = line + ch;
+    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+      ctx.fillText(line, x, curY);
+      line = ch;
+      curY += lh;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) ctx.fillText(line, x, curY);
+  return curY + lh - y; // return total height used
+}
+
 /** Draw a gradient background (vertical) */
 export function gradientBg(c1: string, c2: string, c3?: string) {
   const grad = ctx.createLinearGradient(0, 0, 0, H);

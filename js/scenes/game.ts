@@ -1,12 +1,12 @@
 /**
  * 游戏场景 — 核心玩法
  */
-import { clear, text, roundRect, strokeRoundRect, fillRect, hitTest, W, H, C, gradientBg, measureText } from '../renderer';
+import { clear, text, roundRect, strokeRoundRect, fillRect, hitTest, W, H, C, gradientBg, measureText, wrapText } from '../renderer';
 import { navigateBack, Scene } from '../scene-manager';
 import { generateLevel, validateSelection, eliminateCells, checkLevelStatus, getHintAction, updateUnlockProgress } from '../../miniprogram/utils/level-engine';
 import { getTemplate, getStageTemplates } from '../../miniprogram/utils/level-templates';
 import { getIdiomList, getIdiomDict } from '../../miniprogram/utils/idiom-data';
-import { saveLevelGameState, loadLevelGameState, clearLevelGameState, addToCollection, saveLevelModeProgress, loadLevelModeProgress } from '../../miniprogram/utils/storage';
+import { saveLevelGameState, loadLevelGameState, clearLevelGameState, addToCollection, saveLevelModeProgress, loadLevelModeProgress, getDailyHintsRemaining, useDailyHint } from '../../miniprogram/utils/storage';
 import { SchoolStage, LevelBoard, LevelConfig, LevelGameState, Position, ClueConfig, IdiomEntry } from '../../miniprogram/utils/types';
 
 const idiomDict = getIdiomDict();
@@ -38,6 +38,8 @@ interface GameData {
   clueRevealed: boolean;
   toastMsg: string;
   toastTimer: number;
+  // Ad hint state
+  pinyinHint: string;  // e.g. "YXYY", empty = not shown yet
 }
 
 let gd: GameData;
@@ -60,7 +62,6 @@ export function createGameScene(): Scene {
 
     onLeave() {
       if (timerId !== null) { clearInterval(timerId); timerId = null; }
-      if (gd && gd.status === 'playing') _saveState();
     },
   };
 }
@@ -68,35 +69,15 @@ export function createGameScene(): Scene {
 function _initLevel(stage: SchoolStage, levelId: number) {
   if (timerId !== null) { clearInterval(timerId); timerId = null; }
 
-  // Try restore
-  const saved = loadLevelGameState(stage, levelId);
   const template = getTemplate(stage, levelId);
   if (!template) { navigateBack(); return; }
 
   const stageTemplates = getStageTemplates(stage);
   const idiomList = getIdiomList(stage);
 
-  let config: LevelConfig;
-  let board: LevelBoard;
-  let state: Partial<GameData> = {};
-
-  if (saved) {
-    board = saved.board;
-    // Rebuild config from board
-    const words = new Set<string>();
-    for (const row of board) for (const cell of row) if (cell.idiomId) words.add(cell.idiomId);
-    const clues: ClueConfig[] = [];
-    for (const w of words) {
-      const entry = idiomList.find(e => e.word === w);
-      clues.push({ idiomWord: w, clueType: stageTemplates.clueType, clueText: entry?.explanation || '', inkCoverage: template.inkCoverage });
-    }
-    config = { levelId, stage, gridSize: template.gridSize, clues, timeLimit: template.timeLimit, maxWrongAttempts: template.maxWrongAttempts, hintCount: template.hintCount, fillerStrategy: template.fillerStrategy, title: template.title };
-    state = { selectedCells: saved.selectedCells, currentClueIndex: saved.currentClueIndex, matchedIdioms: saved.matchedIdioms, wrongAttempts: saved.wrongAttempts, remainingTime: saved.remainingTime, hintsRemaining: saved.hintsRemaining, elapsedTime: saved.elapsedTime };
-  } else {
-    const result = generateLevel(template, stage, stageTemplates.clueType, idiomList, idiomDict);
-    config = result.config;
-    board = result.board;
-  }
+  // Always generate a fresh level
+  const { config, board } = generateLevel(template, stage, stageTemplates.clueType, idiomList, idiomDict);
+  clearLevelGameState(stage, levelId);
 
   const gs = config.gridSize;
   cellSize = Math.floor((W - PAD * 2 - (gs - 1) * 4) / gs);
@@ -105,17 +86,18 @@ function _initLevel(stage: SchoolStage, levelId: number) {
 
   gd = {
     stage, levelId, config, board,
-    selectedCells: state.selectedCells || [],
-    currentClueIndex: state.currentClueIndex || 0,
-    matchedIdioms: state.matchedIdioms || [],
-    wrongAttempts: state.wrongAttempts || 0,
-    remainingTime: state.remainingTime ?? config.timeLimit,
-    hintsRemaining: state.hintsRemaining ?? config.hintCount,
-    elapsedTime: state.elapsedTime || 0,
+    selectedCells: [],
+    currentClueIndex: 0,
+    matchedIdioms: [],
+    wrongAttempts: 0,
+    remainingTime: config.timeLimit,
+    hintsRemaining: config.hintCount,
+    elapsedTime: 0,
     status: 'playing', failReason: '', hintUsedForCurrent: false,
     showReveal: false, revealIdiom: '', revealPinyin: '', revealExplanation: '', revealOrigin: '',
     showResult: false, collectedIdioms: [], clueRevealed: false,
     toastMsg: '', toastTimer: 0,
+    pinyinHint: '',
   };
 
   _startTimer();
@@ -197,31 +179,92 @@ function _render() {
       text(chars[i], cx + charSize / 2, idiomY + charSize / 2, { size: charSize, bold: true, color: '#f5ead6', align: 'center', baseline: 'middle' });
     }
 
-    // Ink blobs overlay (if not revealed)
+    // Ink overlay (if not revealed)
     if (!gd.clueRevealed) {
       const coverage = clue.inkCoverage;
-      const blobCount = Math.floor(5 + coverage * 8);
-      // Use deterministic seed based on idiom word for consistent blobs
-      let seed = 0;
-      for (const ch of clue.idiomWord) seed += ch.charCodeAt(0);
-      for (let b = 0; b < blobCount; b++) {
+      // Determine ink mode from template
+      const template = getTemplate(gd.stage, gd.levelId);
+      const inkMode = template?.inkMode || 'blob';
+
+      if (inkMode === 'char') {
+        // Per-character masking: inkCoverage = number of chars to mask (2 or 3)
+        const maskCount = Math.max(2, Math.min(3, Math.round(coverage)));
+        let seed = 0;
+        for (const ch of clue.idiomWord) seed += ch.charCodeAt(0);
         seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        const bx = idiomX - 8 + (seed % (totalW + 16));
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        const by = idiomY - 4 + (seed % (charSize + 8));
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        const bw = 12 + coverage * 18 + (seed % 10);
-        seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-        const bh = 10 + coverage * 14 + (seed % 8);
-        roundRect(bx, by, bw, bh, bw / 3, 'rgba(20,14,8,0.95)');
+        const indices = [0, 1, 2, 3];
+        for (let i = indices.length - 1; i > 0; i--) {
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          const j = seed % (i + 1);
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        const masked = new Set(indices.slice(0, maskCount));
+        for (const idx of masked) {
+          const cx = idiomX + idx * (charSize + charGap);
+          roundRect(cx - 1, idiomY - 1, charSize + 2, charSize + 2, 4, 'rgba(0,0,0,1)');
+        }
+      } else {
+        // Middle/High: blob-based masking (original logic)
+        const blobCount = Math.floor(5 + coverage * 8);
+        const clipX = idiomX - 12;
+        const clipY2 = idiomY - 6;
+        const clipW = totalW + 24;
+        const clipH = charSize + 12;
+
+        const { ctx: canvasCtx } = require('../renderer');
+        canvasCtx.save();
+        canvasCtx.beginPath();
+        canvasCtx.rect(clipX, clipY2, clipW, clipH);
+        canvasCtx.clip();
+
+        let seed = 0;
+        for (const ch of clue.idiomWord) seed += ch.charCodeAt(0);
+        for (let b = 0; b < blobCount; b++) {
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          const bx = clipX + (seed % clipW);
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          const by = clipY2 + (seed % clipH);
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          const bw = 14 + coverage * 16 + (seed % 8);
+          seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+          const bh = 12 + coverage * 12 + (seed % 6);
+          roundRect(bx, by, bw, bh, bw / 3, 'rgba(0,0,0,1)');
+        }
+
+        canvasCtx.restore();
+      }
+    }
+
+    // Pinyin hint (from ad) or ad button
+    const pinyinRowY = idiomY + charSize + 18;
+    if (gd.pinyinHint) {
+      // Show pinyin initials
+      text(`拼音：${gd.pinyinHint}`, W / 2, pinyinRowY + 2, { size: 14, bold: true, color: C.goldLight, align: 'center' });
+    } else if (!gd.clueRevealed) {
+      // Show hint button with daily remaining count
+      const remaining = getDailyHintsRemaining();
+      const adBtnW = 110;
+      const adBtnH = 28;
+      const adBtnX = (W - adBtnW) / 2;
+      if (remaining > 0) {
+        roundRect(adBtnX, pinyinRowY - 4, adBtnW, adBtnH, 14, 'rgba(196,148,61,0.25)');
+        text(`提示 (${remaining}/3)`, W / 2 - 4, pinyinRowY + adBtnH / 2 - 4, { size: 12, color: C.goldLight, align: 'center', baseline: 'middle' });
+        text('▶', W / 2 + 40, pinyinRowY + adBtnH / 2 - 4, { size: 10, color: C.goldLight, align: 'center', baseline: 'middle' });
+      } else {
+        roundRect(adBtnX, pinyinRowY - 4, adBtnW, adBtnH, 14, 'rgba(100,90,80,0.15)');
+        text('今日提示已用完', W / 2, pinyinRowY + adBtnH / 2 - 4, { size: 12, color: 'rgba(245,234,214,0.3)', align: 'center', baseline: 'middle' });
       }
     }
 
     // Clue text
-    const clueTextY = idiomY + charSize + 20;
-    roundRect(PAD, clueTextY, W - PAD * 2, 60, 8, 'rgba(245,234,214,0.06)');
-    text(clue.clueType === 'definition' ? '释义' : '典故', PAD + 10, clueTextY + 8, { size: 11, color: 'rgba(245,234,214,0.4)' });
-    text(clue.clueText, PAD + 10, clueTextY + 26, { size: 13, color: 'rgba(245,234,214,0.88)', maxWidth: W - PAD * 2 - 20 });
+    const clueTextY = pinyinRowY + 30;
+    const clueMaxW = W - PAD * 2 - 20;
+    // First measure how tall the text will be
+    const clueTextH = 30 + wrapText(clue.clueText, 0, -9999, clueMaxW, { size: 15, color: 'transparent' });
+    const clueBoxH = Math.max(60, clueTextH + 16);
+    roundRect(PAD, clueTextY, W - PAD * 2, clueBoxH, 8, 'rgba(245,234,214,0.06)');
+    text(clue.clueType === 'definition' ? '释义' : '典故', PAD + 10, clueTextY + 8, { size: 12, color: 'rgba(245,234,214,0.4)' });
+    wrapText(clue.clueText, PAD + 10, clueTextY + 28, clueMaxW, { size: 15, color: 'rgba(245,234,214,0.9)' });
   }
 
   // Board
@@ -240,9 +283,6 @@ function _render() {
         if (selIdx >= 0) {
           roundRect(x, y, cellSize, cellSize, 8, 'rgba(196,148,61,0.2)');
           strokeRoundRect(x, y, cellSize, cellSize, 8, C.gold, 2);
-          // Selection order
-          const orderLabels = ['①', '②', '③', '④'];
-          text(orderLabels[selIdx], x + cellSize - 8, y + 6, { size: 11, color: C.goldLight, align: 'right' });
         } else {
           roundRect(x, y, cellSize, cellSize, 8, 'rgba(245,234,214,0.1)');
         }
@@ -361,6 +401,7 @@ function _onTouch(x: number, y: number) {
       if (gd.matchedIdioms.length >= gd.config.clues.length) { _pass(); return; }
       gd.currentClueIndex++;
       gd.hintUsedForCurrent = false;
+      gd.pinyinHint = '';
       _render();
     }
     return;
@@ -402,11 +443,8 @@ function _onTouch(x: number, y: number) {
       );
       gd.hintsRemaining--;
       gd.hintUsedForCurrent = true;
-      // For reduceInk, we just re-render (the ink coverage is in the clue config, we'd need to modify it)
-      // For simplicity, just show a toast
       if (hint.type === 'highlightFirst') {
         const pos = hint.payload as Position;
-        // Temporarily select the first char to highlight it
         _showToast(`首字在第${(pos as Position).row + 1}行第${(pos as Position).col + 1}列`);
       } else {
         _showToast('墨块已减少');
@@ -414,6 +452,26 @@ function _onTouch(x: number, y: number) {
       _render();
     }
     return;
+  }
+
+  // Ad pinyin hint button (between idiom row and clue text)
+  if (!gd.pinyinHint && !gd.clueRevealed && gd.status === 'playing') {
+    const adBtnW = 110;
+    const adBtnH = 28;
+    const adBtnX = (W - adBtnW) / 2;
+    const clue = gd.config.clues[gd.currentClueIndex];
+    const idiomY2 = 70 + 22;
+    const pinyinRowY = idiomY2 + 22 + 18;
+    if (clue && hitTest(x, y, adBtnX, pinyinRowY - 4, adBtnW, adBtnH)) {
+      if (getDailyHintsRemaining() > 0) {
+        if (useDailyHint()) {
+          _grantPinyinHint(clue);
+        }
+      } else {
+        _showToast('今日提示次数已用完，明天再来');
+      }
+      return;
+    }
   }
 
   // Board tap
@@ -455,17 +513,23 @@ function _handleCellTap(row: number, col: number) {
       gd.matchedIdioms.push(clue.idiomWord);
       gd.collectedIdioms.push(clue.idiomWord);
       gd.selectedCells = [];
-      gd.clueRevealed = true;
 
       const idiomList = getIdiomList(gd.stage);
       const entry = idiomList.find(e => e.word === clue.idiomWord);
       if (entry) addToCollection(entry, gd.stage);
 
-      gd.revealIdiom = clue.idiomWord;
-      gd.revealPinyin = entry?.pinyin || '';
-      gd.revealExplanation = entry?.explanation || clue.clueText;
-      gd.revealOrigin = entry?.origin || '';
-      gd.showReveal = true;
+      // Check if all idioms matched → pass
+      if (gd.matchedIdioms.length >= gd.config.clues.length) {
+        _pass();
+        return;
+      }
+
+      // Advance to next clue directly (no popup)
+      gd.currentClueIndex++;
+      gd.hintUsedForCurrent = false;
+      gd.pinyinHint = '';
+      gd.clueRevealed = false;
+      _showToast('✓ ' + clue.idiomWord);
       _render();
     } else {
       gd.wrongAttempts++;
@@ -481,4 +545,67 @@ function _showToast(msg: string) {
   gd.toastMsg = msg;
   if (gd.toastTimer) clearTimeout(gd.toastTimer);
   gd.toastTimer = setTimeout(() => { gd.toastMsg = ''; _render(); }, 2000) as unknown as number;
+}
+
+// ============================================================
+// Rewarded ad for pinyin hint
+// ============================================================
+
+let rewardedAd: any = null;
+
+function _getRewardedAd(): any {
+  if (rewardedAd) return rewardedAd;
+  if (typeof wx.createRewardedVideoAd !== 'function') return null;
+  rewardedAd = wx.createRewardedVideoAd({
+    adUnitId: 'adunit-placeholder', // TODO: replace with real ad unit ID
+  });
+  rewardedAd.onError((err: any) => {
+    console.error('Ad error:', err);
+    _showToast('广告加载失败');
+    _render();
+  });
+  return rewardedAd;
+}
+
+function _showRewardedAd(clue: ClueConfig) {
+  // 流量主未开通前，直接给提示
+  // TODO: UV > 500 开通流量主后，取消注释下方广告逻辑
+  _grantPinyinHint(clue);
+
+  /*
+  const ad = _getRewardedAd();
+  if (!ad) {
+    _grantPinyinHint(clue);
+    return;
+  }
+
+  ad.onClose((res: { isEnded: boolean }) => {
+    if (res && res.isEnded) {
+      _grantPinyinHint(clue);
+    } else {
+      _showToast('看完广告才能获得提示哦');
+      _render();
+    }
+  });
+
+  ad.show().catch(() => {
+    ad.load().then(() => ad.show()).catch(() => {
+      _showToast('广告加载失败');
+      _render();
+    });
+  });
+  */
+}
+
+function _grantPinyinHint(clue: ClueConfig) {
+  const idiomList = getIdiomList(gd.stage);
+  const entry = idiomList.find(e => e.word === clue.idiomWord);
+  if (entry && entry.pinyin) {
+    // Extract first letter of each syllable, uppercased
+    const initials = entry.pinyin.trim().split(/\s+/).map(s => s.charAt(0).toUpperCase()).join('');
+    gd.pinyinHint = initials;
+  } else {
+    gd.pinyinHint = '????';
+  }
+  _render();
 }

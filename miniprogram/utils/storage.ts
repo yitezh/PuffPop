@@ -386,3 +386,51 @@ export function addToCollection(idiom: IdiomEntry, stage: SchoolStage): void {
 
   wx.setStorageSync(IDIOM_COLLECTION_KEY, serializeCollection(collection));
 }
+
+// ============================================================
+// 每日提示次数限制
+// ============================================================
+
+const DAILY_HINT_KEY = 'DAILY_HINT';
+const MAX_DAILY_HINTS = 3;
+
+interface DailyHintData {
+  date: string;   // YYYY-MM-DD
+  used: number;
+}
+
+function getTodayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function loadDailyHint(): DailyHintData {
+  try {
+    const json = wx.getStorageSync(DAILY_HINT_KEY);
+    if (!json) return { date: getTodayStr(), used: 0 };
+    const parsed = JSON.parse(json);
+    if (parsed && parsed.date === getTodayStr()) return parsed;
+    return { date: getTodayStr(), used: 0 };
+  } catch {
+    return { date: getTodayStr(), used: 0 };
+  }
+}
+
+function saveDailyHint(data: DailyHintData): void {
+  wx.setStorageSync(DAILY_HINT_KEY, JSON.stringify(data));
+}
+
+/** 获取今日剩余提示次数 */
+export function getDailyHintsRemaining(): number {
+  const data = loadDailyHint();
+  return Math.max(0, MAX_DAILY_HINTS - data.used);
+}
+
+/** 消耗一次每日提示，返回是否成功 */
+export function useDailyHint(): boolean {
+  const data = loadDailyHint();
+  if (data.used >= MAX_DAILY_HINTS) return false;
+  data.used++;
+  saveDailyHint(data);
+  return true;
+}
